@@ -1,332 +1,313 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>REPORT PERFORMANCE GTN v12</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-
 :root {
-  /* Bento Grid Crisp (Apple & Linear Style) */
-  --bg: #f5f7fa;
-  --bg-accent: radial-gradient(circle at 10% 0%, rgba(29, 78, 216, 0.05) 0%, transparent 45%), radial-gradient(circle at 92% 8%, rgba(15, 118, 110, 0.04) 0%, transparent 40%);
+  --bg: #f3f5f9;
+  --bg-accent: radial-gradient(circle at 12% 0%, rgba(29, 78, 216, 0.08) 0%, transparent 45%), radial-gradient(circle at 90% 10%, rgba(16, 185, 129, 0.06) 0%, transparent 40%);
   --card: #ffffff;
-  --surface-soft: #f9fafb;
+  --surface-soft: #f8fafc;
   --text: #111827;
   --sub: #6b7280;
   --border: #e5e7eb;
   --accent: #1d4ed8;
-  --accent-soft: #eff6ff;
+  --accent-soft: rgba(29, 78, 216, 0.1);
   --good: #059669;
-  --good-bg: #ecfdf5;
+  --good-bg: rgba(16, 185, 129, 0.12);
   --bad: #dc2626;
-  --bad-bg: #fef2f2;
+  --bad-bg: rgba(239, 68, 68, 0.12);
   --warn: #d97706;
-  --warn-bg: #fffbeb;
-  --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.04);
-  --shadow-md: 0 10px 25px -5px rgba(17, 24, 39, 0.05), 0 4px 10px -2px rgba(17, 24, 39, 0.02);
+  --warn-bg: rgba(245, 158, 11, 0.14);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 8px 20px -4px rgba(15, 23, 42, 0.08), 0 3px 8px -2px rgba(15, 23, 42, 0.04);
   color-scheme: light;
 }
-
 * { box-sizing: border-box; }
-html, body { min-height: 100%; }
 body {
   margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
   background-color: var(--bg);
   background-image: var(--bg-accent);
   color: var(--text);
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.55;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  padding-top: env(safe-area-inset-top, 0);
-  padding-bottom: env(safe-area-inset-bottom, 0);
 }
-
-.wrap { max-width: 1140px; margin: 0 auto; padding: 20px 16px 40px; }
-.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-h1 { font-size: 20px; margin: 0; font-weight: 800; letter-spacing: -0.025em; }
-.actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.pill { font-size: 12px; padding: 5px 12px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); color: var(--sub); font-weight: 600; }
-
-/* Navigation Tabs - Bento Floating Bar */
+.wrap { max-width: 1140px; margin: 0 auto; padding: 18px 16px 40px; }
 .tabs {
   display: flex;
-  gap: 4px;
-  margin-bottom: 20px;
-  flex-wrap: wrap;
-  position: sticky;
-  top: 10px;
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  gap: 6px;
+  overflow-x: auto;
   padding: 6px;
-  border-radius: 16px;
+  margin-bottom: 18px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
   border: 1px solid var(--border);
-  box-shadow: var(--shadow-md);
-  z-index: 15;
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
 }
 .tab {
-  padding: 9px 15px;
+  flex: 1;
+  min-width: 96px;
+  padding: 10px 12px;
   border-radius: 11px;
-  border: 1px solid transparent;
+  border: none;
   background: transparent;
-  cursor: pointer;
-  font-size: 13px;
   color: var(--sub);
-  font-weight: 600;
+  font-weight: 700;
+  font-size: 13px;
   font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
   transition: all 0.18s ease;
-  -webkit-tap-highlight-color: transparent;
 }
-.tab:hover { color: var(--text); background: var(--surface-soft); }
+.tab:hover { color: var(--text); background: rgba(29, 78, 216, 0.05); }
 .tab.active {
-  background: #111827;
+  background: var(--accent);
   color: #ffffff;
-  box-shadow: 0 3px 10px rgba(17, 24, 39, 0.18);
+  box-shadow: 0 3px 10px rgba(29, 78, 216, 0.25);
 }
-
-/* Bento Cards */
 .card {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 20px;
+  border-radius: 18px;
+  padding: 18px;
   margin-bottom: 16px;
   box-shadow: var(--shadow-sm);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.2s ease;
 }
-.card:hover { border-color: #d1d5db; box-shadow: var(--shadow-md); }
+.card:hover { border-color: #d1d5db; }
 .card h3 {
-  margin: 0 0 14px;
-  font-size: 15.5px;
-  font-weight: 700;
-  color: var(--text);
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 800;
   letter-spacing: -0.015em;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
   flex-wrap: wrap;
 }
-
-/* Tables - Crisp Linear Grid */
-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; font-variant-numeric: tabular-nums; }
-.scrollx { overflow-x: auto; border-radius: 14px; border: 1px solid var(--border); background: var(--card); }
-th, td {
-  text-align: left;
-  padding: 10px 13px;
-  border-bottom: 1px solid var(--border);
-  white-space: nowrap;
-}
-tr:last-child td { border-bottom: none; }
-th {
-  background: var(--surface-soft);
+.sub {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
   color: var(--sub);
-  font-weight: 700;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  margin-bottom: 10px;
 }
-tbody tr:hover td, table tr:not(:first-child):hover td { background: #f9fafb; }
+.muted { color: var(--sub); }
 .good { color: var(--good); font-weight: 700; }
 .bad { color: var(--bad); font-weight: 700; }
-
-/* Inputs & Controls */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.badge.good { background: var(--good-bg); color: var(--good); border: 1px solid rgba(5, 150, 105, 0.22); }
+.badge.bad { background: var(--bad-bg); color: var(--bad); border: 1px solid rgba(220, 38, 38, 0.22); }
+.badge.warn { background: var(--warn-bg); color: var(--warn); border: 1px solid rgba(217, 119, 6, 0.25); }
+.scrollx { overflow-x: auto; border-radius: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td {
+  padding: 10px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+th {
+  color: var(--sub);
+  font-weight: 700;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--surface-soft);
+}
+tbody tr:hover td, table tr:not(:first-child):hover td { background: #f9fafb; }
+tr:last-child td { border-bottom: none; }
+label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sub);
+  margin-bottom: 5px;
+}
 input, select {
   width: 100%;
-  padding: 9px 12px;
-  border-radius: 12px;
+  padding: 10px 12px;
+  border-radius: 11px;
   border: 1px solid var(--border);
   background: #ffffff;
   color: var(--text);
-  font-size: 13.5px;
+  font-size: 14px;
   font-family: inherit;
-  transition: border-color 0.18s, box-shadow 0.18s;
+  transition: border-color 0.16s, box-shadow 0.16s;
 }
 input:focus, select:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
-label { font-size: 12px; font-weight: 600; color: var(--sub); display: block; margin-bottom: 5px; }
-.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; margin-bottom: 12px; }
-
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 12px; }
 button.btn {
   padding: 10px 16px;
-  border-radius: 12px;
+  border-radius: 11px;
   border: none;
   background: var(--accent);
-  color: #fff;
-  font-size: 13px;
-  font-weight: 600;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 13.5px;
   font-family: inherit;
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(29, 78, 216, 0.2);
-  transition: all 0.18s ease;
+  box-shadow: 0 2px 6px rgba(29, 78, 216, 0.22);
+  transition: all 0.16s ease;
 }
 button.btn:hover { background: #1e40af; transform: translateY(-1px); }
-button.btn.sec { background: #ffffff; color: var(--text); border: 1px solid var(--border); box-shadow: none; }
-button.btn.sec:hover { background: var(--surface-soft); border-color: #d1d5db; }
-button.sm { padding: 5px 10px; font-size: 12px; background: var(--bad); box-shadow: none; border-radius: 9px; }
-
-.sub {
-  color: var(--sub);
-  font-size: 12.5px;
-  margin-bottom: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
+button.btn:active { transform: translateY(0); }
+button.btn.sec {
+  background: #ffffff;
+  color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
 }
-.badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.02em; }
-.badge.good { background: var(--good-bg); color: var(--good); border: 1px solid #a7f3d0; }
-.badge.bad { background: var(--bad-bg); color: var(--bad); border: 1px solid #fecaca; }
-.badge.warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #fde68a; }
-.muted { color: var(--sub); }
-
-.toast {
-  position: fixed;
-  right: 18px;
-  bottom: 18px;
-  background: #111827;
-  color: #ffffff;
-  padding: 11px 16px;
-  border-radius: 14px;
-  font-size: 13px;
-  font-weight: 600;
-  box-shadow: 0 12px 28px rgba(17, 24, 39, 0.22);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity .2s;
-  z-index: 30;
-}
-.toast.show { opacity: 1; }
-
-/* Hero & Progress Bars - Bento Cobalt */
-.hero {
-  background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 60%, #2563eb 100%);
-  color: #fff;
-  border-radius: 22px;
-  padding: 24px;
-  margin-bottom: 18px;
-  box-shadow: 0 12px 28px -8px rgba(29, 78, 216, 0.28);
-}
-.hl { font-size: 13px; opacity: 0.9; font-weight: 500; }
-.hb { font-size: 42px; font-weight: 800; line-height: 1.1; margin: 6px 0 12px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
-.chips span { background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 600; }
-
-.bar { height: 9px; border-radius: 999px; background: #e5e7eb; position: relative; overflow: hidden; }
-.fill { position: absolute; left: 0; top: 0; height: 100%; border-radius: 999px; background: var(--accent); transition: width .35s ease; }
-.fill.good { background: var(--good); }
-.fill.est { opacity: 0.25; }
-.hbar { background: rgba(255, 255, 255, 0.24); }
-.hbar .fill { background: #ffffff; }
-
-.br { margin-bottom: 12px; }
-.brt { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; margin-bottom: 5px; flex-wrap: wrap; }
-.brt > span:first-child { font-weight: 700; font-size: 13.5px; color: var(--text); }
-
-.card.store { border-left: 5px solid var(--bad); }
-.card.store.ok { border-left-color: var(--good); }
-
-.lb { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
-.lb:last-child { border: 0; }
-.rk { width: 30px; text-align: center; font-size: 17px; font-weight: 700; }
-.lbm { flex: 1; min-width: 0; }
-.lbn { margin-bottom: 5px; font-weight: 700; }
-
-/* Bento Metric Tiles */
+button.btn.sec:hover { background: #f9fafb; border-color: #d1d5db; }
+button.btn.sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+button.btn.xl { width: 100%; padding: 13px; font-size: 15px; margin-top: 8px; border-radius: 13px; }
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
 .tile {
   background: var(--surface-soft);
   border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 13px 11px;
-  text-align: center;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  border-radius: 13px;
+  padding: 12px;
+  transition: transform 0.15s ease, background 0.15s ease;
 }
-.tile:hover { border-color: #d1d5db; background: #ffffff; }
-.tile b { display: block; font-size: 16px; font-weight: 800; margin-top: 4px; color: var(--text); letter-spacing: -0.015em; font-variant-numeric: tabular-nums; }
-.tile span { font-size: 10.5px; font-weight: 700; color: var(--sub); text-transform: uppercase; letter-spacing: 0.04em; }
-
-.big input, .big select { font-size: 16px; padding: 12px; }
-.btn.xl { width: 100%; padding: 15px; font-size: 15px; border-radius: 14px; font-weight: 700; }
-.lg { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.tile:hover { background: #f1f5f9; }
+.tile span { display: block; font-size: 11.5px; color: var(--sub); font-weight: 600; }
+.tile b { display: block; font-size: 15.5px; font-weight: 800; margin-top: 3px; color: var(--text); letter-spacing: -0.01em; }
+.bar { position: relative; height: 10px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
+.fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 999px; transition: width 0.35s ease; }
+.fill.good { background: var(--good); }
+.fill.est { background: rgba(29, 78, 216, 0.25); }
+.br { margin-bottom: 11px; }
+.brt { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; font-weight: 600; }
+.card.store { border-left: 4px solid var(--bad); }
+.card.store.ok { border-left-color: var(--good); }
+.hero {
+  background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 60%, #2563eb 100%);
+  color: #fff;
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-md);
+}
+.hl { font-size: 12.5px; opacity: 0.9; font-weight: 600; }
+.hb { font-size: 36px; font-weight: 800; line-height: 1.1; margin: 5px 0 12px; letter-spacing: -0.025em; }
+.hbar { background: rgba(255, 255, 255, 0.24); height: 10px; }
+.hbar .fill { background: #fff; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; font-size: 12px; }
+.chips span { background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.22); padding: 5px 11px; border-radius: 999px; font-weight: 600; }
+.lb { display: flex; align-items: center; gap: 11px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.lb:last-child { border-bottom: none; }
+.rk { width: 28px; text-align: center; font-weight: 800; font-size: 15px; }
+.lbm { flex: 1; min-width: 0; }
+.lbn { font-size: 13.5px; font-weight: 700; margin-bottom: 4px; }
+.lg { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.lg:last-child { border-bottom: none; }
 details summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--accent); padding: 4px 0; }
-details summary:hover { text-decoration: underline; }
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%) translateY(20px);
+  background: #111827;
+  color: #fff;
+  padding: 11px 18px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.22s ease;
+  z-index: 99;
+  box-shadow: var(--shadow-md);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-/* Detail & Grafik (.dx) Bento Light Theme */
 .dx .bn {
   background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 60%, #2563eb 100%);
   color: #fff;
-  border-radius: 22px;
-  padding: 24px;
-  margin-bottom: 18px;
-  position: relative;
-  overflow: hidden;
-  box-shadow: 0 12px 28px -8px rgba(29, 78, 216, 0.25);
+  border-radius: 20px;
+  padding: 20px 22px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-md);
 }
-.dx .bn::after {
-  content: "";
-  position: absolute;
-  right: -50px;
-  top: -70px;
-  width: 230px;
-  height: 230px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
-}
-.dx .bn > * { position: relative; z-index: 1; }
-.dx .rbn {
+.dx .bn h2 { margin: 4px 0; font-size: 25px; font-weight: 800; letter-spacing: -0.02em; }
+.dx .bn .rbn {
   display: inline-block;
-  background: #f59e0b;
-  color: #ffffff;
-  font-weight: 800;
   font-size: 11px;
-  letter-spacing: 0.1em;
-  padding: 4px 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: 999px;
+  padding: 4px 11px;
+  margin-bottom: 4px;
 }
-.dx .bn h2 { margin: 8px 0 4px; font-size: 22px; font-weight: 800; }
-.dx .bn select { width: auto; margin-top: 8px; background: #ffffff; color: #111827; border: none; font-weight: 700; }
-.dx .pt { position: relative; height: 9px; background: rgba(255, 255, 255, 0.25); border-radius: 999px; margin-top: 12px; }
-.dx .pt i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: #fff; }
-.dx .pt u { position: absolute; top: -4px; bottom: -4px; width: 3px; background: #f59e0b; border-radius: 2px; }
-
-.dx .kp { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; margin-bottom: 16px; }
-.dx .kp > div { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 15px; box-shadow: var(--shadow-sm); }
-.dx .kp small { color: var(--sub); font-size: 11px; font-weight: 600; }
-.dx .kp b { display: block; font-size: 19px; font-weight: 800; margin-top: 4px; color: var(--text); font-variant-numeric: tabular-nums; }
-
-.dx .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.dx .bn select {
+  width: auto;
+  background: #ffffff;
+  color: #111827;
+  border: none;
+  font-weight: 700;
+  padding: 7px 12px;
+  border-radius: 10px;
+}
+.dx .kp { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.dx .kp > div {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px;
+  box-shadow: var(--shadow-sm);
+}
+.dx .kp small { display: block; font-size: 11.5px; color: var(--sub); font-weight: 600; }
+.dx .kp b { display: block; font-size: 20px; font-weight: 800; margin-top: 3px; letter-spacing: -0.015em; }
+.dx .pt { height: 8px; background: rgba(255, 255, 255, 0.24); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+.dx .pt i { display: block; height: 100%; background: #ffffff; }
+.dx .seg { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
 .dx .sg {
-  padding: 7px 14px;
+  padding: 8px 15px;
   border-radius: 999px;
   border: 1px solid var(--border);
-  background: var(--surface-soft);
+  background: var(--card);
   color: var(--sub);
-  font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
+  font-size: 12.5px;
+  font-family: inherit;
   cursor: pointer;
-  transition: all 0.18s;
+  transition: all 0.15s ease;
 }
-.dx .sg.on { background: #111827; border-color: #111827; color: #fff; font-weight: 700; }
-.dx .rtl { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
-.dx .rtl input, .dx .rtl select { flex: 1; min-width: 140px; }
-
+.dx .sg.on { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25); }
+.dx .rtl { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.dx .rtl input { flex: 1; min-width: 170px; }
+.dx .rtl select { width: auto; min-width: 175px; }
 .dx .rw {
   display: grid;
   grid-template-columns: minmax(130px, 1.2fr) 2fr 96px;
-  gap: 14px;
+  gap: 12px;
   align-items: center;
-  padding: 12px 10px;
+  padding: 12px 6px;
   border-bottom: 1px solid var(--border);
   cursor: pointer;
-  border-radius: 12px;
+  border-radius: 10px;
   transition: background 0.15s;
 }
 .dx .rw:hover { background: var(--surface-soft); }
@@ -364,7 +345,6 @@ details summary:hover { text-decoration: underline; }
   .dx .two { grid-template-columns: 1fr; }
 }
 
-/* Header - Crisp Bento Cobalt */
 .hdr {
   background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 65%, #2563eb 100%);
   color: #fff;
@@ -444,53 +424,23 @@ html[data-theme="dark"] {
   --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 4px 10px -2px rgba(0, 0, 0, 0.3);
   color-scheme: dark;
 }
-html[data-theme="dark"] .tabs {
-  background: rgba(19, 26, 38, 0.88);
-  border-color: var(--border);
-}
-html[data-theme="dark"] .tab.active {
-  background: #3b82f6;
-  color: #ffffff;
-  box-shadow: 0 3px 12px rgba(59, 130, 246, 0.35);
-}
+html[data-theme="dark"] .tabs { background: rgba(19, 26, 38, 0.88); border-color: var(--border); }
+html[data-theme="dark"] .tab.active { background: #3b82f6; color: #ffffff; box-shadow: 0 3px 12px rgba(59, 130, 246, 0.35); }
 html[data-theme="dark"] .card:hover { border-color: #374663; }
-html[data-theme="dark"] tbody tr:hover td,
-html[data-theme="dark"] table tr:not(:first-child):hover td { background: #1a2333; }
-html[data-theme="dark"] input,
-html[data-theme="dark"] select {
-  background: #0f1520;
-  color: #f3f4f6;
-  border-color: #2b3850;
-}
-html[data-theme="dark"] button.btn.sec {
-  background: #1a2333;
-  color: #f3f4f6;
-  border-color: #2b3850;
-}
+html[data-theme="dark"] tbody tr:hover td, html[data-theme="dark"] table tr:not(:first-child):hover td { background: #1a2333; }
+html[data-theme="dark"] input, html[data-theme="dark"] select { background: #0f1520; color: #f3f4f6; border-color: #2b3850; }
+html[data-theme="dark"] button.btn.sec { background: #1a2333; color: #f3f4f6; border-color: #2b3850; }
 html[data-theme="dark"] button.btn.sec:hover { background: #232f44; }
 html[data-theme="dark"] .tile:hover { background: #1f2a3d; border-color: #374663; }
-html[data-theme="dark"] .bar,
-html[data-theme="dark"] .dx .tk { background: #263145; }
+html[data-theme="dark"] .bar, html[data-theme="dark"] .dx .tk { background: #263145; }
 html[data-theme="dark"] .dx .sg.on { background: #3b82f6; border-color: #3b82f6; }
 html[data-theme="dark"] .badge.good { border-color: rgba(52, 211, 153, 0.3); }
 html[data-theme="dark"] .badge.bad { border-color: rgba(248, 113, 113, 0.3); }
 html[data-theme="dark"] .badge.warn { border-color: rgba(251, 191, 36, 0.3); }
-html[data-theme="dark"] .hdr,
-html[data-theme="dark"] .hero,
-html[data-theme="dark"] .dx .bn {
-  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 65%, #1d4ed8 100%);
-}
-html[data-theme="dark"] .gstore {
-  background: #131a26;
-  color: #f3f4f6;
-  border-color: rgba(255, 255, 255, 0.22);
-}
+html[data-theme="dark"] .hdr, html[data-theme="dark"] .hero, html[data-theme="dark"] .dx .bn { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 65%, #1d4ed8 100%); }
+html[data-theme="dark"] .gstore { background: #131a26; color: #f3f4f6; border-color: rgba(255, 255, 255, 0.22); }
 html[data-theme="dark"] .gstore option { background: #131a26; color: #f3f4f6; }
-html[data-theme="dark"] .hdrr .btn.sec {
-  background: #131a26;
-  color: #f3f4f6;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-}
+html[data-theme="dark"] .hdrr .btn.sec { background: #131a26; color: #f3f4f6; border: 1px solid rgba(255, 255, 255, 0.22); }
 html[data-theme="dark"] .hdrr .btn.sec:hover { background: #1e293b; }
 html[data-theme="dark"] .toast { background: #f3f4f6; color: #111827; }
 
@@ -512,8 +462,6 @@ html[data-theme="dark"] .toast { background: #f3f4f6; color: #111827; }
 }
 .theme-btn:hover { background: rgba(255, 255, 255, 0.26); }
 
-
-/* Enhanced Period Switcher Bar */
 .period-bar {
   display: flex;
   align-items: center;
@@ -527,19 +475,8 @@ html[data-theme="dark"] .toast { background: #f3f4f6; color: #111827; }
   margin-bottom: 16px;
   box-shadow: var(--shadow-sm);
 }
-.period-info {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: var(--sub);
-  font-weight: 600;
-}
-.period-info b {
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 800;
-}
+.period-info { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--sub); font-weight: 600; }
+.period-info b { color: var(--text); font-size: 14px; font-weight: 800; }
 .period-pills {
   display: inline-flex;
   align-items: center;
@@ -563,20 +500,9 @@ html[data-theme="dark"] .toast { background: #f3f4f6; color: #111827; }
   transition: all 0.18s ease;
   white-space: nowrap;
 }
-.p-pill:hover {
-  color: var(--text);
-  background: rgba(29, 78, 216, 0.06);
-}
-.p-pill.active {
-  background: var(--accent);
-  color: #ffffff;
-  box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25);
-}
-.p-select-wrap {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-}
+.p-pill:hover { color: var(--text); background: rgba(29, 78, 216, 0.06); }
+.p-pill.active { background: var(--accent); color: #ffffff; box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25); }
+.p-select-wrap { position: relative; display: inline-flex; align-items: center; }
 .p-select {
   appearance: none;
   -webkit-appearance: none;
@@ -591,20 +517,9 @@ html[data-theme="dark"] .toast { background: #f3f4f6; color: #111827; }
   width: auto;
   min-width: 165px;
 }
-.p-select-wrap::after {
-  content: "▾";
-  position: absolute;
-  right: 11px;
-  pointer-events: none;
-  font-size: 12px;
-  color: var(--sub);
-}
-html[data-theme="dark"] .p-pill.active {
-  background: #3b82f6;
-  color: #ffffff;
-}
+.p-select-wrap::after { content: "▾"; position: absolute; right: 11px; pointer-events: none; font-size: 12px; color: var(--sub); }
+html[data-theme="dark"] .p-pill.active { background: #3b82f6; color: #ffffff; }
 
-/* Horizontal Store Switcher Bar (matching Period style) */
 .store-bar {
   display: flex;
   align-items: center;
@@ -643,34 +558,21 @@ html[data-theme="dark"] .p-pill.active {
   transition: all 0.18s ease;
   white-space: nowrap;
 }
-.st-pill:hover {
-  color: var(--text);
-  background: rgba(29, 78, 216, 0.06);
-}
-.st-pill.active {
-  background: var(--accent);
-  color: #ffffff;
-  box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25);
-}
-html[data-theme="dark"] .st-pill.active {
-  background: #3b82f6;
-  color: #ffffff;
-}
+.st-pill:hover { color: var(--text); background: rgba(29, 78, 216, 0.06); }
+.st-pill.active { background: var(--accent); color: #ffffff; box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25); }
+html[data-theme="dark"] .st-pill.active { background: #3b82f6; color: #ffffff; }
 
-
-/* Update Sales Per 2 Jam (Store & Frontliner) - 2 Kolom Kiri & Kanan */
+/* Update Sales Per 2 Jam (Store & Frontliner) */
 .upd-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1.25fr 0.75fr;
   gap: 16px;
   align-items: start;
   max-width: 1140px;
   margin: 0 auto;
 }
-@media (max-width: 768px) {
-  .upd-grid {
-    grid-template-columns: 1fr;
-  }
+@media (max-width: 860px) {
+  .upd-grid { grid-template-columns: 1fr; }
 }
 .upd-wrap {
   width: 100%;
@@ -685,49 +587,45 @@ html[data-theme="dark"] .st-pill.active {
   background: #fff200;
   color: #111827;
   text-align: center;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 800;
   letter-spacing: 0.02em;
-  padding: 12px 10px;
+  padding: 11px 10px;
   border-bottom: 1.5px solid #111827;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 .upd-tbl {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13.5px;
+  font-size: 12.5px;
 }
 .upd-tbl th {
   background: #fff200;
   color: #111827;
   font-weight: 800;
-  font-size: 13.5px;
+  font-size: 11.5px;
   text-transform: none;
   letter-spacing: 0;
-  padding: 8px 12px;
+  padding: 8px 8px;
   border-bottom: 1.5px solid #111827;
   border-right: 1.5px solid #111827;
+  white-space: nowrap;
 }
-.upd-tbl th:last-child {
-  text-align: right;
-  border-right: none;
-  width: 34%;
-}
+.upd-tbl th:last-child { border-right: none; }
 .upd-tbl td {
-  padding: 7px 12px;
+  padding: 6px 8px;
   border-bottom: 1px solid #374151;
   border-right: 1.5px solid #111827;
   font-weight: 700;
   color: #111827;
   background: #ffffff;
+  vertical-align: middle;
 }
-.upd-tbl td:last-child {
-  text-align: right;
-  border-right: none;
-}
-.upd-tbl tr.zero td:last-child {
-  background: #f8cbcb;
-  color: #7f1d1d;
-}
+.upd-tbl td:last-child { border-right: none; }
 .upd-tbl tr.grand td {
   background: #dbe5f1;
   color: #111827;
@@ -735,9 +633,70 @@ html[data-theme="dark"] .st-pill.active {
   border-top: 1.5px solid #111827;
   border-bottom: none;
 }
-.upd-tbl tbody tr:hover td {
-  filter: brightness(0.97);
+.upd-tbl tbody tr:hover td { filter: brightness(0.98); }
+
+.td-input-daily {
+  width: 100%;
+  min-width: 96px;
+  padding: 5px 7px;
+  border-radius: 7px;
+  border: 1px solid #9ca3af;
+  background: #fffef0;
+  color: #111827;
+  font-size: 12.5px;
+  font-weight: 800;
+  font-family: inherit;
+  text-align: right;
 }
+.td-input-daily:focus {
+  outline: 2px solid #1d4ed8;
+  background: #ffffff;
+}
+.td-input-daily:disabled {
+  background: #f3f4f6;
+  color: #374151;
+  border-color: #d1d5db;
+  cursor: not-allowed;
+}
+.gap-pos {
+  background: #dcfce7 !important;
+  color: #166534 !important;
+  text-align: right;
+  font-weight: 800;
+}
+.gap-neg {
+  background: #fee2e2 !important;
+  color: #991b1b !important;
+  text-align: right;
+  font-weight: 800;
+}
+.gap-zero {
+  background: #f9fafb !important;
+  color: #374151 !important;
+  text-align: right;
+  font-weight: 800;
+}
+.mini-lock-btn {
+  border: 1px solid #111827;
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  background: #ffffff;
+  color: #111827;
+}
+.mini-lock-btn.is-locked {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #991b1b;
+}
+.mini-lock-btn.is-unlocked {
+  background: #fef08a;
+  color: #854d0e;
+  border-color: #854d0e;
+}
+
 .slot-pills {
   display: inline-flex;
   gap: 6px;
@@ -766,8 +725,6 @@ html[data-theme="dark"] .st-pill.active {
   box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
 }
 
-
-/* Tombol Gembok Target per Toko */
 .lock-store-btn {
   display: inline-flex;
   align-items: center;
@@ -784,29 +741,11 @@ html[data-theme="dark"] .st-pill.active {
   flex-shrink: 0;
   padding: 0;
 }
-.lock-store-btn.locked {
-  background: #fef2f2;
-  border-color: #fca5a5;
-  color: #dc2626;
-}
-html[data-theme="dark"] .lock-store-btn.locked {
-  background: rgba(239, 68, 68, 0.18);
-  border-color: rgba(248, 113, 113, 0.45);
-  color: #fca5a5;
-}
-.lock-store-btn.unlocked {
-  background: #ecfdf5;
-  border-color: #6ee7b7;
-  color: #059669;
-}
-html[data-theme="dark"] .lock-store-btn.unlocked {
-  background: rgba(16, 185, 129, 0.18);
-  border-color: rgba(52, 211, 153, 0.45);
-  color: #6ee7b7;
-}
-.lock-store-btn:hover {
-  transform: scale(1.07);
-}
+.lock-store-btn.locked { background: #fef2f2; border-color: #fca5a5; color: #dc2626; }
+html[data-theme="dark"] .lock-store-btn.locked { background: rgba(239, 68, 68, 0.18); border-color: rgba(248, 113, 113, 0.45); color: #fca5a5; }
+.lock-store-btn.unlocked { background: #ecfdf5; border-color: #6ee7b7; color: #059669; }
+html[data-theme="dark"] .lock-store-btn.unlocked { background: rgba(16, 185, 129, 0.18); border-color: rgba(52, 211, 153, 0.45); color: #6ee7b7; }
+.lock-store-btn:hover { transform: scale(1.07); }
 input.target-locked {
   background: var(--surface-soft) !important;
   color: var(--sub) !important;
@@ -815,8 +754,6 @@ input.target-locked {
   opacity: 0.78;
 }
 
-
-/* Chrome-like Desktop / Mobile View Switcher */
 .view-btn {
   display: inline-flex;
   align-items: center;
@@ -834,16 +771,12 @@ input.target-locked {
   white-space: nowrap;
 }
 .view-btn:hover { background: rgba(255, 255, 255, 0.26); }
-.view-btn.is-desktop {
-  background: #f59e0b;
-  border-color: #fbbf24;
-  color: #111827;
-}
+.view-btn.is-desktop { background: #f59e0b; border-color: #fbbf24; color: #111827; }
 
 html[data-view="desktop"] .hdrin { flex-direction: row !important; align-items: center !important; }
 html[data-view="desktop"] .hdrr { width: auto !important; }
 html[data-view="desktop"] .gstore { flex: initial !important; }
-html[data-view="desktop"] .upd-grid { grid-template-columns: 1fr 1fr !important; }
+html[data-view="desktop"] .upd-grid { grid-template-columns: 1.25fr 0.75fr !important; }
 html[data-view="desktop"] .dx .rw { grid-template-columns: minmax(130px, 1.2fr) 2fr 96px !important; }
 html[data-view="desktop"] .dx .rw .rb { grid-column: auto !important; order: 0 !important; }
 html[data-view="desktop"] .dx .two { grid-template-columns: 1fr 1fr !important; }
@@ -866,7 +799,6 @@ html[data-view="mobile"] .upd-grid { grid-template-columns: 1fr !important; }
 html[data-view="mobile"] .dx .rw { grid-template-columns: 1fr 84px !important; }
 html[data-view="mobile"] .dx .rw .rb { grid-column: 1 / -1 !important; order: 3 !important; }
 html[data-view="mobile"] .dx .two { grid-template-columns: 1fr !important; }
-
 </style>
 </head>
 <body>
@@ -1022,7 +954,6 @@ function cycleViewMode() {
   }
 }
 applyViewMode(currentView);
-
 
 const uid = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 const fmt = n => (Number(n) || 0).toLocaleString('id-ID', { maximumFractionDigits: 0 });
@@ -1189,7 +1120,7 @@ async function pushCloud(payload) {
     console.error(e);
     setStatus('Tersimpan Lokal (Pending)');
   } finally {
-    setPushing = false;
+    isPushing = false;
   }
 }
 
@@ -1384,7 +1315,6 @@ function renderDash() {
     const showEst = pr.elapsed > 0 && pr.left > 0;
     const factor = showEst ? pr.days / pr.elapsed : 1;
     const es = showEst ? storeScore(store, selectedPeriod, factor) : null;
-    const need = (target, actual) => pr.left > 0 ? Math.max((+target || 0) - actual, 0) / pr.left : 0;
 
     html += `<div class="card store ${sc.eligible ? 'ok' : ''}">
       <h3>
@@ -1405,7 +1335,7 @@ function renderDash() {
         ${gapRow('✨ VAS', sc.tg.targetVas, sc.actual.vas, es.actual.vas, pr)}
         ${gapRow('<b>Total</b>', sc.targetTotal, sc.actualTotal, es.actualTotal, pr)}
       </table></div>` : ''}
-      <div class="sub" style="margin-top:12px"><span>💰 <b>Insentif</b>: MTD = dari actual sekarang · Est. = proyeksi run-rate${showEst ? '' : ''} · @Target = jika target 100% tercapai</span></div>
+      <div class="sub" style="margin-top:12px"><span>💰 <b>Insentif</b>: MTD = dari actual sekarang · Est. = proyeksi run-rate · @Target = jika target 100% tercapai</span></div>
       <div class="scrollx"><table>
         <tr><th>Nama</th><th>Role</th><th>Target</th><th>Actual MTD</th><th>Ach% MTD</th><th>Insentif MTD</th>${showEst ? '<th>Est. Ach%</th><th>Est. Insentif</th>' : ''}<th>Insentif @Target</th></tr>`;
 
@@ -1533,7 +1463,6 @@ function renderSummary() {
   return html;
 }
 
-
 function renderCategory() {
   const periods = getPeriods();
   if (!periods.includes(selectedPeriod)) selectedPeriod = periods[0];
@@ -1562,7 +1491,6 @@ function renderCategory() {
     actVas += a.vas;
   });
 
-  // Khusus VAS: Target dibagi 2 sama rata untuk Insurance & Provider
   const tgIns = tgVas / 2;
   const tgProv = tgVas / 2;
 
@@ -1638,7 +1566,7 @@ function renderCategory() {
     };
   });
 
-  const renderFlCategoryRanking = (catTitle, mode, rowsSubset) => {
+  const renderFlCategoryRanking = (catTitle, mode) => {
     if (!flListCat.length) return '';
     const items = flListCat.map(fl => {
       const meta = flStoreMeta[fl.storeId] || { name: '-', tgDev: 0, tgAcc: 0, tgVas: 0, tgIns: 0, tgProv: 0 };
@@ -1648,30 +1576,13 @@ function renderCategory() {
         const mySpQ = spRows.filter(r => r.p === fl.id).reduce((t, r) => t + (r.q || 0), 0);
         const mySpV = spRows.filter(r => r.p === fl.id).reduce((t, r) => t + (r.v || 0), 0);
         const ar = myDevQ > 0 ? mySpQ / myDevQ : 0;
-        return {
-          id: fl.id,
-          name: fl.name,
-          storeName: meta.name,
-          actual: mySpQ,
-          target: myDevQ,
-          ach: ar,
-          val: mySpV,
-          isSp: true
-        };
+        return { id: fl.id, name: fl.name, storeName: meta.name, actual: mySpQ, target: myDevQ, ach: ar, val: mySpV, isSp: true };
       }
       let actual = 0, target = 0, qty = 0;
-      if (mode === 'device') {
-        actual = agg.device;
-        target = meta.tgDev;
-        qty = devRows.filter(r => r.p === fl.id).reduce((t, r) => t + (r.q || 0), 0);
-      } else if (mode === 'acc') {
-        actual = agg.acc;
-        target = meta.tgAcc;
-        qty = accRows.filter(r => r.p === fl.id).reduce((t, r) => t + (r.q || 0), 0);
-      } else if (mode === 'vas') {
-        actual = agg.vas;
-        target = meta.tgVas;
-      } else if (mode === 'ins') {
+      if (mode === 'device') { actual = agg.device; target = meta.tgDev; qty = devRows.filter(r => r.p === fl.id).reduce((t, r) => t + (r.q || 0), 0); }
+      else if (mode === 'acc') { actual = agg.acc; target = meta.tgAcc; qty = accRows.filter(r => r.p === fl.id).reduce((t, r) => t + (r.q || 0), 0); }
+      else if (mode === 'vas') { actual = agg.vas; target = meta.tgVas; }
+      else if (mode === 'ins') {
         const rawV = insRows.filter(r => r.p === fl.id).reduce((t, r) => t + (r.v || 0), 0);
         const provV = provRows.filter(r => r.p === fl.id).reduce((t, r) => t + (r.v || 0), 0);
         actual = (rawV + provV) > 0 ? rawV : agg.vas / 2;
@@ -1685,27 +1596,11 @@ function renderCategory() {
         qty = provRows.filter(r => r.p === fl.id).reduce((t, r) => t + (r.q || 0), 0);
       }
       const ach = target > 0 ? actual / target : 0;
-      return {
-        id: fl.id,
-        name: fl.name,
-        storeName: meta.name,
-        actual,
-        target,
-        ach,
-        qty,
-        isSp: false
-      };
+      return { id: fl.id, name: fl.name, storeName: meta.name, actual, target, ach, qty, isSp: false };
     });
 
-    const sortedBest = [...items].sort((a, b) => {
-      if (mode === 'sp') return (b.ach - a.ach) || (b.actual - a.actual) || (b.val - a.val);
-      return (b.ach - a.ach) || (b.actual - a.actual);
-    });
-    const sortedWorst = [...items].sort((a, b) => {
-      if (mode === 'sp') return (a.ach - b.ach) || (a.actual - b.actual) || (a.val - b.val);
-      return (a.ach - b.ach) || (a.actual - b.actual);
-    });
-
+    const sortedBest = [...items].sort((a, b) => mode === 'sp' ? ((b.ach - a.ach) || (b.actual - a.actual) || (b.val - a.val)) : ((b.ach - a.ach) || (b.actual - a.actual)));
+    const sortedWorst = [...items].sort((a, b) => mode === 'sp' ? ((a.ach - b.ach) || (a.actual - b.actual) || (a.val - b.val)) : ((a.ach - b.ach) || (a.actual - b.actual)));
     const topN = Math.min(3, sortedBest.length);
     const bestList = sortedBest.slice(0, topN);
     const worstList = sortedWorst.slice(0, topN);
@@ -1736,26 +1631,10 @@ function renderCategory() {
 
     const allRowsHtml = sortedBest.map((x, idx) => {
       if (x.isSp) {
-        return `<tr>
-          <td>${idx + 1}</td>
-          <td><b>${esc(x.name)}</b></td>
-          <td class="muted">${esc(x.storeName)}</td>
-          <td>${fmt(x.target)} Unit</td>
-          <td>${fmt(x.actual)} Unit</td>
-          <td>Rp ${fmt(x.val)}</td>
-          <td><span class="badge ${x.ach >= 0.5 ? 'good' : x.ach >= 0.3 ? 'warn' : 'bad'}">${pct(x.ach)}</span></td>
-        </tr>`;
+        return `<tr><td>${idx + 1}</td><td><b>${esc(x.name)}</b></td><td class="muted">${esc(x.storeName)}</td><td>${fmt(x.target)} Unit</td><td>${fmt(x.actual)} Unit</td><td>Rp ${fmt(x.val)}</td><td><span class="badge ${x.ach >= 0.5 ? 'good' : x.ach >= 0.3 ? 'warn' : 'bad'}">${pct(x.ach)}</span></td></tr>`;
       }
       const gap = x.target - x.actual;
-      return `<tr>
-        <td>${idx + 1}</td>
-        <td><b>${esc(x.name)}</b></td>
-        <td class="muted">${esc(x.storeName)}</td>
-        <td>Rp ${fmt(x.target)}</td>
-        <td>Rp ${fmt(x.actual)}</td>
-        <td class="${gap <= 0 ? 'good' : 'bad'}">${gap <= 0 ? '+' : '−'}${fmt(Math.abs(gap))}</td>
-        <td><span class="badge ${x.ach >= 1 ? 'good' : x.ach >= 0.8 ? 'warn' : 'bad'}">${pct(x.ach)}</span></td>
-      </tr>`;
+      return `<tr><td>${idx + 1}</td><td><b>${esc(x.name)}</b></td><td class="muted">${esc(x.storeName)}</td><td>Rp ${fmt(x.target)}</td><td>Rp ${fmt(x.actual)}</td><td class="${gap <= 0 ? 'good' : 'bad'}">${gap <= 0 ? '+' : '−'}${fmt(Math.abs(gap))}</td><td><span class="badge ${x.ach >= 1 ? 'good' : x.ach >= 0.8 ? 'warn' : 'bad'}">${pct(x.ach)}</span></td></tr>`;
     }).join('');
 
     return `<div style="margin-top:12px;padding:12px;border-radius:12px;background:var(--surface-soft);border:1px solid var(--border)">
@@ -1799,14 +1678,7 @@ function renderCategory() {
     const totQ = sorted.reduce((t, x) => t + x[1].q, 0);
     return `<div class="scrollx" style="margin-top:8px"><table>
       <tr><th>#</th><th>Item / Kategori</th><th>Sub-Kategori</th><th>QTY</th><th>Sales EXC</th><th>Kontribusi</th></tr>
-      ${sorted.slice(0, 15).map(([name, x], i) => `<tr>
-        <td>${i + 1}</td>
-        <td>${esc(name)}</td>
-        <td class="muted">${esc(x.cat)}</td>
-        <td>${fmt(x.q)}</td>
-        <td>${fmt(x.v)}</td>
-        <td>${pct(totV ? x.v / totV : 0)}</td>
-      </tr>`).join('')}
+      ${sorted.slice(0, 15).map(([name, x], i) => `<tr><td>${i + 1}</td><td>${esc(name)}</td><td class="muted">${esc(x.cat)}</td><td>${fmt(x.q)}</td><td>${fmt(x.v)}</td><td>${pct(totV ? x.v / totV : 0)}</td></tr>`).join('')}
       <tr style="font-weight:700"><td colspan="3">Total</td><td>${fmt(totQ)}</td><td>${fmt(totV)}</td><td>100.0%</td></tr>
     </table></div>`;
   };
@@ -1844,7 +1716,6 @@ function renderCategory() {
     <h3><span>📱 1. Performance DEVICE &amp; AR Screen Protector</span><span class="badge ${actDev >= tgDev && tgDev > 0 ? 'good' : 'bad'}">Ach ${pct(tgDev ? actDev / tgDev : 0)}</span></h3>
     ${barRow('Progress Sales Device', actDev, tgDev, live ? estDev : null)}
     ${renderMetricTiles(tgDev, actDev, estDev)}
-    
     <div style="margin-top:14px;padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--border)">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
         <b style="font-size:14px">🛡️ Attachment Rate: Device vs Screen Protector</b>
@@ -1888,7 +1759,6 @@ function renderCategory() {
     <h3><span>✨ 3. Performance VAS (Insurance &amp; Provider)</span><span class="badge ${actVas >= tgVas && tgVas > 0 ? 'good' : 'bad'}">Total Ach ${pct(tgVas ? actVas / tgVas : 0)}</span></h3>
     <div class="sub"><span>Total Target VAS: <b>Rp ${fmt(tgVas)}</b> &bull; Dibagi 2 menjadi <b>Insurance (Rp ${fmt(tgIns)})</b> &amp; <b>Provider (Rp ${fmt(tgProv)})</b></span></div>
     ${barRow('Total VAS Gabungan', actVas, tgVas, live ? estVas : null)}
-    
     <div class="two" style="margin-top:12px">
       <div style="padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--border)">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
@@ -1904,7 +1774,6 @@ function renderCategory() {
         </details>
         ${renderFlCategoryRanking('VAS — Insurance', 'ins')}
       </div>
-
       <div style="padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--border)">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
           <b>📶 VAS — PROVIDER (50% Target)</b>
@@ -2596,13 +2465,40 @@ function renderGStoreOptions() {
   sel.innerHTML = '<option value="">Semua Toko GTN</option>' + cfg.stores.map(s => `<option value="${esc(s.id)}" ${s.id === cur ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
 }
 
-
 const SNAP_KEY = 'insentif_hourly_snap_v1';
+const DAILY_TARGET_KEY = 'gtn_hourly_target_daily_v1';
+const DAILY_LOCK_KEY = 'gtn_hourly_target_daily_lock_v1';
+
 let hourlySnaps = {};
 try { hourlySnaps = JSON.parse(localStorage.getItem(SNAP_KEY) || '{}'); } catch (e) {}
+
+let customTargetDaily = {};
+try { customTargetDaily = JSON.parse(localStorage.getItem(DAILY_TARGET_KEY) || '{}'); } catch (e) {}
+
+let targetDailyLocks = {};
+try { targetDailyLocks = JSON.parse(localStorage.getItem(DAILY_LOCK_KEY) || '{}'); } catch (e) {}
+
 let updDate = '';
-let updSlot = 'ALL'; // '14:00' | '16:00' | '18:00' | '20:00' | 'ALL'
-let updFilter = 'ALL'; // 'ALL' | 'SOLD' | 'ZERO'
+let updSlot = 'ALL';
+let updFilter = 'ALL';
+
+function isDailyTargetLocked(storeId) {
+  if (Object.prototype.hasOwnProperty.call(targetDailyLocks, storeId)) {
+    return Boolean(targetDailyLocks[storeId]);
+  }
+  return true;
+}
+
+function getEffectiveTargetDaily(store) {
+  if (Object.prototype.hasOwnProperty.call(customTargetDaily, store.id)) {
+    return Number(customTargetDaily[store.id]) || 0;
+  }
+  const periodOfDate = updDate && updDate.length >= 7 ? ym(updDate) : localYM();
+  const pr = periodProgress(periodOfDate);
+  const tg = getStoreTarget(store, periodOfDate);
+  const monthTotal = (tg.targetDevice || 0) + (tg.targetAcc || 0) + (tg.targetVas || 0);
+  return pr.days ? Math.round(monthTotal / pr.days) : 0;
+}
 
 function detectCurrentSlot() {
   const h = new Date().getHours();
@@ -2659,7 +2555,6 @@ function renderHourly() {
 
   const dateOpts = sortedDates.map(d => `<option value="${esc(d)}" ${d === updDate ? 'selected' : ''}>${esc(d)}${d === todayStr() ? ' (Hari Ini)' : ''}</option>`).join('');
 
-  // Calculate EXC per store & per FL for updDate and updSlot
   const dayRaw = rawAgg.filter(r => r.d === updDate);
   const hasTimestamps = dayRaw.some(r => r.tm && r.tm.length >= 5);
   const snapForSlot = updSlot !== 'ALL' && hourlySnaps[updDate] && hourlySnaps[updDate][updSlot];
@@ -2699,11 +2594,13 @@ function renderHourly() {
     .slice()
     .sort((a, b) => a.name.localeCompare(b.name));
 
-  let storeRows = storesList.map(st => ({
-    id: st.id,
-    name: st.name,
-    exc: Math.round(getValForStore(st))
-  }));
+  let storeRows = storesList.map(st => {
+    const mtdHarian = Math.round(getValForStore(st));
+    const targetDaily = Math.round(getEffectiveTargetDaily(st));
+    const gap = mtdHarian - targetDaily;
+    const locked = isDailyTargetLocked(st.id);
+    return { id: st.id, name: st.name, targetDaily, mtdHarian, gap, locked };
+  });
 
   const flList = cfg.staff
     .filter(x => x.role === 'FL' && norm(x.name) !== 'TANPA SALESMAN' && (!gStoreSel || x.storeId === gStoreSel))
@@ -2720,20 +2617,23 @@ function renderHourly() {
     };
   });
 
-  const storeSoldCount = storeRows.filter(x => x.exc > 0).length;
-  const storeZeroCount = storeRows.filter(x => x.exc === 0).length;
+  const storeSoldCount = storeRows.filter(x => x.mtdHarian > 0).length;
+  const storeZeroCount = storeRows.filter(x => x.mtdHarian === 0).length;
   const flSoldCount = flRows.filter(x => x.exc > 0).length;
   const flZeroCount = flRows.filter(x => x.exc === 0).length;
-  const grandStore = storeRows.reduce((t, x) => t + x.exc, 0);
-  const grandFl = flRows.reduce((t, x) => t + x.exc, 0);
 
   if (updFilter === 'SOLD') {
-    storeRows = storeRows.filter(x => x.exc > 0);
+    storeRows = storeRows.filter(x => x.mtdHarian > 0);
     flRows = flRows.filter(x => x.exc > 0);
   } else if (updFilter === 'ZERO') {
-    storeRows = storeRows.filter(x => x.exc === 0);
+    storeRows = storeRows.filter(x => x.mtdHarian === 0);
     flRows = flRows.filter(x => x.exc === 0);
   }
+
+  const grandTargetDaily = storeRows.reduce((t, x) => t + x.targetDaily, 0);
+  const grandMtdHarian = storeRows.reduce((t, x) => t + x.mtdHarian, 0);
+  const grandGap = grandMtdHarian - grandTargetDaily;
+  const grandFl = flRows.reduce((t, x) => t + x.exc, 0);
 
   const slotInfoText = updSlot === 'ALL'
     ? 'Menampilkan akumulasi penuh tarikan RAW tanggal ' + updDate
@@ -2741,7 +2641,7 @@ function renderHourly() {
       ? `Cutoff transaksi RAW s/d jam ${updSlot} WIB`
       : snapForSlot
         ? `Snapshot tarikan RAW jam ${updSlot} (diupload pukul ${snapForSlot.savedAt})`
-        : `Belum ada snapshot khusus jam ${updSlot} — upload RAW di tab Impor RAW atau klik "Simpan Snapshot Jam Ini"`;
+        : `Belum ada snapshot khusus jam ${updSlot} — upload RAW di tab Impor RAW atau klik "Kunci ke Jam Ini"`;
 
   const slotButtons = slots.map(s => `<button type="button" class="s-pill ${updSlot === s.id ? 'active' : ''}" data-upd-slot="${s.id}">${s.label}</button>`).join('');
   const filterButtons = [
@@ -2750,16 +2650,20 @@ function renderHourly() {
     { id: 'ZERO', label: `🔴 Belum Pecah Telur (${storeZeroCount} Store / ${flZeroCount} FL)` }
   ].map(f => `<button type="button" class="p-pill ${updFilter === f.id ? 'active' : ''}" data-upd-filter="${f.id}">${f.label}</button>`).join('');
 
+  const gapClass = gVal => gVal > 0 ? 'gap-pos' : gVal < 0 ? 'gap-neg' : 'gap-zero';
+  const gapText = gVal => (gVal > 0 ? '+' : gVal < 0 ? '−' : '') + fmt(Math.abs(gVal));
+
   return `<div class="card">
     <h3>
       <span>⏱️ Report Update Sales Toko &amp; Frontliner (Per 2 Jam)</span>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn sec" id="upd-unlock-all" title="Buka/kunci semua TARGET DAILY toko">🔓 Buka/Kunci Semua Target</button>
         <button type="button" class="btn sec" id="upd-snap-now" title="Simpan kondisi sales saat ini ke slot jam aktif">📌 Kunci ke Jam ${updSlot === 'ALL' ? detectCurrentSlot() : updSlot}</button>
         <button type="button" class="btn" id="upd-copy-wa">📋 Copy Laporan WA</button>
       </div>
     </h3>
     <div class="sub">
-      <span>${esc(slotInfoText)}</span>
+      <span>${esc(slotInfoText)} &bull; Klik <b>🔒/🔓</b> di samping toko untuk mengedit <b>TARGET DAILY</b> manual.</span>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
         <input type="date" id="upd-date" value="${esc(updDate)}" style="width:auto">
         <select id="upd-date-sel" style="width:auto">${dateOpts}</select>
@@ -2770,39 +2674,69 @@ function renderHourly() {
       <div class="period-pills">${filterButtons}</div>
     </div>
     <div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(135px,1fr));margin-top:12px;margin-bottom:0">
-      <div class="tile"><span>Store Sudah Jualan</span><b class="good">${storeSoldCount} / ${storesList.length} Toko</b></div>
-      <div class="tile"><span>Store Belum Jualan (0)</span><b class="${storeZeroCount > 0 ? 'bad' : 'good'}">${storeZeroCount} Toko</b></div>
-      <div class="tile"><span>FL Sudah Jualan</span><b class="good">${flSoldCount} / ${flList.length} FL</b></div>
-      <div class="tile"><span>FL Belum Jualan (0)</span><b class="${flZeroCount > 0 ? 'bad' : 'good'}">${flZeroCount} FL</b></div>
-      <div class="tile"><span>Grand Total EXC</span><b>Rp ${fmt(grandStore)}</b></div>
+      <div class="tile"><span>Total Target Daily</span><b>${fmt(grandTargetDaily)}</b></div>
+      <div class="tile"><span>Total MTD Harian</span><b>${fmt(grandMtdHarian)}</b></div>
+      <div class="tile"><span>Total GAP</span><b class="${grandGap >= 0 ? 'good' : 'bad'}">${gapText(grandGap)}</b></div>
+      <div class="tile"><span>Store Jualan / 0</span><b><span class="good">${storeSoldCount}</span> / <span class="${storeZeroCount > 0 ? 'bad' : 'good'}">${storeZeroCount}</span></b></div>
+      <div class="tile"><span>FL Jualan / 0</span><b><span class="good">${flSoldCount}</span> / <span class="${flZeroCount > 0 ? 'bad' : 'good'}">${flZeroCount}</span></b></div>
     </div>
   </div>
 
   <div class="upd-grid">
-    <!-- KOLOM KIRI: UPDATE SALES STORE -->
     <div class="upd-wrap">
-      <div class="upd-title">UPDATE SALES STORE${updSlot !== 'ALL' ? ' (' + esc(updSlot) + ')' : ''}</div>
+      <div class="upd-title">UPDATE STORE${updSlot !== 'ALL' ? ' (' + esc(updSlot) + ')' : ''}</div>
       <table class="upd-tbl">
         <thead>
-          <tr><th>Nama Toko</th><th>EXC</th></tr>
+          <tr>
+            <th>Nama Toko</th>
+            <th style="text-align:right">TARGET DAILY</th>
+            <th style="text-align:right">MTD HARIAN</th>
+            <th style="text-align:right">GAP (MTD - TARGET)</th>
+          </tr>
         </thead>
         <tbody>
-          ${storeRows.length ? storeRows.map(r => `<tr class="${r.exc === 0 ? 'zero' : ''}"><td>${esc(r.name)}</td><td>${r.exc > 0 ? fmt(r.exc) : '-'}</td></tr>`).join('') : `<tr><td colspan="2" style="text-align:center;color:#6b7280">Tidak ada toko pada filter ini</td></tr>`}
-          <tr class="grand"><td>Grand Total</td><td>${grandStore > 0 ? fmt(grandStore) : '-'}</td></tr>
+          ${storeRows.length ? storeRows.map(r => `<tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:6px">
+                <button type="button"
+                  class="mini-lock-btn ${r.locked ? 'is-locked' : 'is-unlocked'}"
+                  data-upd-lock="${esc(r.id)}"
+                  title="${r.locked ? 'Terkunci — klik untuk ubah TARGET DAILY' : 'Terbuka — klik untuk kunci TARGET DAILY'}">
+                  ${r.locked ? '🔒' : '🔓'}
+                </button>
+                <span>${esc(r.name)}</span>
+              </div>
+            </td>
+            <td style="text-align:right">
+              <input type="text"
+                inputmode="numeric"
+                class="td-input-daily"
+                data-upd-td="${esc(r.id)}"
+                value="${fmt(r.targetDaily)}"
+                ${r.locked ? 'disabled' : ''}>
+            </td>
+            <td style="text-align:right">${r.mtdHarian > 0 ? fmt(r.mtdHarian) : '-'}</td>
+            <td class="${gapClass(r.gap)}" id="upd-gap-${esc(r.id)}">${gapText(r.gap)}</td>
+          </tr>`).join('') : `<tr><td colspan="4" style="text-align:center;color:#6b7280">Tidak ada toko pada filter ini</td></tr>`}
+          <tr class="grand">
+            <td>Grand Total</td>
+            <td style="text-align:right" id="upd-sum-td">${fmt(grandTargetDaily)}</td>
+            <td style="text-align:right" id="upd-sum-mtd">${fmt(grandMtdHarian)}</td>
+            <td class="${gapClass(grandGap)}" id="upd-sum-gap">${gapText(grandGap)}</td>
+          </tr>
         </tbody>
       </table>
     </div>
 
-    <!-- KOLOM KANAN: UPDATE SALES FRONTLINER -->
     <div class="upd-wrap">
       <div class="upd-title">UPDATE SALES FRONTLINER${updSlot !== 'ALL' ? ' (' + esc(updSlot) + ')' : ''}</div>
       <table class="upd-tbl">
         <thead>
-          <tr><th>Nama Frontliner</th><th>EXC</th></tr>
+          <tr><th>Nama Frontliner</th><th style="text-align:right">EXC</th></tr>
         </thead>
         <tbody>
-          ${flRows.length ? flRows.map(r => `<tr class="${r.exc === 0 ? 'zero' : ''}"><td>${esc(r.name)}</td><td>${r.exc > 0 ? fmt(r.exc) : '-'}</td></tr>`).join('') : `<tr><td colspan="2" style="text-align:center;color:#6b7280">Tidak ada frontliner pada filter ini</td></tr>`}
-          <tr class="grand"><td>Grand Total</td><td>${grandFl > 0 ? fmt(grandFl) : '-'}</td></tr>
+          ${flRows.length ? flRows.map(r => `<tr class="${r.exc === 0 ? 'zero' : ''}"><td>${esc(r.name)}</td><td style="text-align:right">${r.exc > 0 ? fmt(r.exc) : '-'}</td></tr>`).join('') : `<tr><td colspan="2" style="text-align:center;color:#6b7280">Tidak ada frontliner pada filter ini</td></tr>`}
+          <tr class="grand"><td>Grand Total</td><td style="text-align:right">${grandFl > 0 ? fmt(grandFl) : '-'}</td></tr>
         </tbody>
       </table>
     </div>
@@ -2819,6 +2753,97 @@ function wireHourly() {
   document.querySelectorAll('[data-upd-filter]').forEach(b => {
     b.onclick = () => { updFilter = b.dataset.updFilter; render(); };
   });
+
+  document.querySelectorAll('[data-upd-lock]').forEach(btn => {
+    btn.onclick = () => {
+      const sid = btn.dataset.updLock;
+      const nextLocked = !isDailyTargetLocked(sid);
+      targetDailyLocks[sid] = nextLocked;
+      try { localStorage.setItem(DAILY_LOCK_KEY, JSON.stringify(targetDailyLocks)); } catch (e) {}
+      render();
+      notify(nextLocked ? '🔒 Target Daily dikunci' : '🔓 Target Daily dibuka (silakan ketik angka)');
+    };
+  });
+
+  if (g('upd-unlock-all')) g('upd-unlock-all').onclick = () => {
+    const anyUnlocked = cfg.stores.some(st => !isDailyTargetLocked(st.id));
+    cfg.stores.forEach(st => { targetDailyLocks[st.id] = anyUnlocked; });
+    try { localStorage.setItem(DAILY_LOCK_KEY, JSON.stringify(targetDailyLocks)); } catch (e) {}
+    render();
+    notify(anyUnlocked ? '🔒 Semua Target Daily dikunci' : '🔓 Semua Target Daily dibuka untuk diedit');
+  };
+
+  const parseRawNum = val => {
+    const clean = String(val || '').replace(/[^\d-]/g, '');
+    return parseInt(clean, 10) || 0;
+  };
+
+  document.querySelectorAll('[data-upd-td]').forEach(inp => {
+    inp.onfocus = () => {
+      if (inp.disabled) return;
+      const sid = inp.dataset.updTd;
+      const st = cfg.stores.find(x => x.id === sid);
+      if (st) inp.value = String(Math.round(getEffectiveTargetDaily(st)));
+    };
+    inp.oninput = () => {
+      if (inp.disabled) return;
+      const sid = inp.dataset.updTd;
+      const st = cfg.stores.find(x => x.id === sid);
+      if (!st) return;
+      const newTd = Math.max(parseRawNum(inp.value), 0);
+      customTargetDaily[sid] = newTd;
+      try { localStorage.setItem(DAILY_TARGET_KEY, JSON.stringify(customTargetDaily)); } catch (e) {}
+
+      const gapCell = document.getElementById('upd-gap-' + sid);
+      const storesList = (gStoreSel ? cfg.stores.filter(x => x.id === gStoreSel) : cfg.stores);
+      const dayRaw = rawAgg.filter(r => r.d === updDate);
+      const hasTs = dayRaw.some(r => r.tm && r.tm.length >= 5);
+      const snap = updSlot !== 'ALL' && hourlySnaps[updDate] && hourlySnaps[updDate][updSlot];
+
+      const calcStoreMtd = sObj => {
+        if (updSlot !== 'ALL') {
+          if (hasTs) {
+            const sids = new Set(cfg.staff.filter(x => x.storeId === sObj.id).map(x => x.id));
+            return Math.round(dayRaw.filter(r => (sids.has(r.p) || norm(r.sn) === norm(sObj.name)) && (!r.tm || r.tm <= updSlot)).reduce((t, r) => t + (r.v || 0), 0));
+          }
+          if (snap && snap.stores) return Math.round(+snap.stores[sObj.id] || 0);
+        }
+        const sids = new Set(cfg.staff.filter(x => x.storeId === sObj.id).map(x => x.id));
+        const rawSum = dayRaw.filter(r => sids.has(r.p) || norm(r.sn) === norm(sObj.name)).reduce((t, r) => t + (r.v || 0), 0);
+        if (rawSum > 0) return Math.round(rawSum);
+        return Math.round(sales.filter(s => s.date === updDate && s.storeId === sObj.id).reduce((t, s) => t + (+s.device || 0) + (+s.acc || 0) + (+s.vas || 0), 0));
+      };
+
+      const mtdRow = calcStoreMtd(st);
+      const gapRowVal = mtdRow - newTd;
+      if (gapCell) {
+        gapCell.className = gapRowVal > 0 ? 'gap-pos' : gapRowVal < 0 ? 'gap-neg' : 'gap-zero';
+        gapCell.textContent = (gapRowVal > 0 ? '+' : gapRowVal < 0 ? '−' : '') + fmt(Math.abs(gapRowVal));
+      }
+
+      let sumTd = 0, sumMtd = 0;
+      storesList.forEach(sObj => {
+        if (updFilter === 'SOLD' && calcStoreMtd(sObj) <= 0) return;
+        if (updFilter === 'ZERO' && calcStoreMtd(sObj) > 0) return;
+        sumTd += Math.round(getEffectiveTargetDaily(sObj));
+        sumMtd += calcStoreMtd(sObj);
+      });
+      const sumGap = sumMtd - sumTd;
+      if (g('upd-sum-td')) g('upd-sum-td').textContent = fmt(sumTd);
+      if (g('upd-sum-mtd')) g('upd-sum-mtd').textContent = fmt(sumMtd);
+      if (g('upd-sum-gap')) {
+        g('upd-sum-gap').className = sumGap > 0 ? 'gap-pos' : sumGap < 0 ? 'gap-neg' : 'gap-zero';
+        g('upd-sum-gap').textContent = (sumGap > 0 ? '+' : sumGap < 0 ? '−' : '') + fmt(Math.abs(sumGap));
+      }
+    };
+    inp.onblur = () => {
+      if (inp.disabled) return;
+      const sid = inp.dataset.updTd;
+      const st = cfg.stores.find(x => x.id === sid);
+      if (st) inp.value = fmt(Math.round(getEffectiveTargetDaily(st)));
+    };
+  });
+
   if (g('upd-snap-now')) g('upd-snap-now').onclick = () => {
     const targetSlot = updSlot === 'ALL' ? detectCurrentSlot() : updSlot;
     const storeTotals = {};
@@ -2838,6 +2863,7 @@ function wireHourly() {
     render();
     notify('Snapshot jam ' + targetSlot + ' tersimpan ✓');
   };
+
   if (g('upd-copy-wa')) g('upd-copy-wa').onclick = () => {
     const slotLabel = updSlot === 'ALL' ? 'FULL' : 'JAM ' + updSlot;
     const storesList = (gStoreSel ? cfg.stores.filter(x => x.id === gStoreSel) : cfg.stores).slice().sort((a, b) => a.name.localeCompare(b.name));
@@ -2865,13 +2891,19 @@ function wireHourly() {
       return Math.round(sRec ? (+sRec.device || 0) + (+sRec.acc || 0) + (+sRec.vas || 0) : 0);
     };
 
-    let totS = 0, totF = 0;
-    const lines = [`*UPDATE SALES STORE (${slotLabel})*`, `Tanggal: ${updDate}`, ``];
+    let totTd = 0, totMtd = 0, totF = 0;
+    const lines = [`*UPDATE STORE (${slotLabel})*`, `Tanggal: ${updDate}`, ``];
     storesList.forEach(st => {
-      const v = stVal(st); totS += v;
-      lines.push(`${v > 0 ? '✅' : '🔴'} ${st.name}: ${v > 0 ? fmt(v) : '-'}`);
+      const td = Math.round(getEffectiveTargetDaily(st));
+      const mtd = stVal(st);
+      const gap = mtd - td;
+      totTd += td; totMtd += mtd;
+      const gStr = (gap > 0 ? '+' : gap < 0 ? '-' : '') + fmt(Math.abs(gap));
+      lines.push(`• *${st.name}*`);
+      lines.push(`  Target Daily: ${fmt(td)} | MTD Harian: ${fmt(mtd)} | GAP: ${gStr}`);
     });
-    lines.push(`*Grand Total Store: ${fmt(totS)}*`, ``, `*UPDATE SALES FRONTLINER*`);
+    const totGap = totMtd - totTd;
+    lines.push(``, `*Total Target Daily: ${fmt(totTd)}*`, `*Total MTD Harian: ${fmt(totMtd)}*`, `*Total GAP: ${(totGap > 0 ? '+' : totGap < 0 ? '-' : '') + fmt(Math.abs(totGap))}*`, ``, `*UPDATE SALES FRONTLINER*`);
     flList.forEach(fl => {
       const v = flVal(fl); totF += v;
       lines.push(`${v > 0 ? '✅' : '🔴'} ${fl.name}: ${v > 0 ? fmt(v) : '-'}`);
