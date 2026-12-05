@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>REPORT PERFORMANCE GTN v12</title>
+<title>REPORT PERFORMANCE GTN v13</title>
 <style>
 :root {
   --bg: #f3f5f9;
@@ -799,6 +799,388 @@ html[data-view="mobile"] .upd-grid { grid-template-columns: 1fr !important; }
 html[data-view="mobile"] .dx .rw { grid-template-columns: 1fr 84px !important; }
 html[data-view="mobile"] .dx .rw .rb { grid-column: 1 / -1 !important; order: 3 !important; }
 html[data-view="mobile"] .dx .two { grid-template-columns: 1fr !important; }
+
+.brand-input {
+  min-width: 112px;
+  padding: 6px 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: right;
+  border-radius: 8px;
+}
+.brand-th-blue {
+  background: #0284c7 !important;
+  color: #ffffff !important;
+  text-align: center !important;
+}
+.brand-th-dark {
+  background: #111827 !important;
+  color: #ffffff !important;
+  text-align: right !important;
+}
+html[data-theme="dark"] .brand-th-dark {
+  background: #0f172a !important;
+  border-bottom: 1px solid #334155;
+}
+
+
+/* === VIEW LAYOUT MENU (WINDOWS EXPLORER STYLE + SMART LAYOUTS) === */
+.layout-menu-wrap {
+  position: relative;
+  display: inline-block;
+}
+.layout-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+.layout-trigger:hover { background: rgba(255, 255, 255, 0.26); }
+.layout-trigger svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+.layout-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 245px;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: 0 14px 34px -6px rgba(15, 23, 42, 0.22), 0 4px 12px -2px rgba(15, 23, 42, 0.1);
+  z-index: 999;
+  display: none;
+  animation: fadeSlideDown 0.15s ease-out;
+}
+.layout-dropdown.open { display: block; }
+@keyframes fadeSlideDown {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.layout-sec-lbl {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--sub);
+  padding: 6px 10px 4px;
+}
+.layout-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.layout-item:hover {
+  background: var(--surface-soft);
+}
+.layout-item.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 800;
+}
+.layout-item-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.layout-item-left svg {
+  width: 16px;
+  height: 16px;
+  color: var(--sub);
+  flex-shrink: 0;
+}
+.layout-item.active .layout-item-left svg {
+  color: var(--accent);
+}
+.layout-item-sub {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--sub);
+  line-height: 1.2;
+}
+.layout-sep {
+  height: 1px;
+  background: var(--border);
+  margin: 5px 6px;
+}
+
+/* === LAYOUT MODE STYLES === */
+
+/* 1. DETAILS (Default Lengkap - Standard) */
+/* Default view as designed */
+
+/* 2. SMALL ICONS (Compact Grid / Ringkas) */
+html[data-layout="small-icons"] .wrap {
+  max-width: 1380px;
+}
+html[data-layout="small-icons"] .card {
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  border-radius: 13px;
+}
+html[data-layout="small-icons"] .card h3 {
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+html[data-layout="small-icons"] .tiles {
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)) !important;
+  gap: 7px;
+  margin-bottom: 8px;
+}
+html[data-layout="small-icons"] .tile {
+  padding: 8px 9px;
+  border-radius: 9px;
+}
+html[data-layout="small-icons"] .tile span { font-size: 10.5px; }
+html[data-layout="small-icons"] .tile b { font-size: 13.5px; }
+html[data-layout="small-icons"] table th,
+html[data-layout="small-icons"] table td {
+  padding: 6px 7px;
+  font-size: 11.5px;
+}
+html[data-layout="small-icons"] .br { margin-bottom: 7px; }
+html[data-layout="small-icons"] .brt { font-size: 11.5px; }
+html[data-layout="small-icons"] .bar { height: 7px; }
+
+/* 3. LIST (Daftar Baris Padat / Ultra-Compact) */
+html[data-layout="list"] .wrap {
+  max-width: 1320px;
+}
+html[data-layout="list"] .card {
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+}
+html[data-layout="list"] .card h3 {
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+html[data-layout="list"] .tiles {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+html[data-layout="list"] .tile {
+  flex: 1 1 135px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+html[data-layout="list"] .tile span { font-size: 11px; margin: 0; }
+html[data-layout="list"] .tile b { font-size: 12.5px; margin: 0; }
+html[data-layout="list"] table th,
+html[data-layout="list"] table td {
+  padding: 5px 8px;
+  font-size: 12px;
+}
+html[data-layout="list"] details { display: none; }
+
+/* 4. TILES (Kartu Besar 2 Kolom Side-by-Side) */
+html[data-layout="tiles"] .wrap {
+  max-width: 1420px;
+}
+html[data-layout="tiles"] #app {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+html[data-layout="tiles"] #app > .period-bar,
+html[data-layout="tiles"] #app > .store-bar,
+html[data-layout="tiles"] #app > .hero,
+html[data-layout="tiles"] #app > .sumh,
+html[data-layout="tiles"] #app > .bar,
+html[data-layout="tiles"] #app > .sub,
+html[data-layout="tiles"] #app > .dx,
+html[data-layout="tiles"] #app > .upd-grid {
+  grid-column: 1 / -1;
+}
+html[data-layout="tiles"] #app > .card:first-of-type {
+  grid-column: 1 / -1;
+}
+html[data-layout="tiles"] .card {
+  margin-bottom: 0;
+  height: 100%;
+}
+@media (max-width: 860px) {
+  html[data-layout="tiles"] #app { grid-template-columns: 1fr; }
+}
+
+/* 5. CONTENT (Fokus Ringkasan & KPI, Sembunyikan Detail Panjang) */
+html[data-layout="content"] .card details,
+html[data-layout="content"] .sub > span:not(:first-child) {
+  display: none !important;
+}
+html[data-layout="content"] .tile {
+  padding: 14px 16px;
+}
+html[data-layout="content"] .tile b {
+  font-size: 17px;
+}
+html[data-layout="content"] table th,
+html[data-layout="content"] table td {
+  padding: 11px 12px;
+  font-size: 13.5px;
+}
+
+/* 6. KANBAN / BOARD (Tampilan Tambahan: Kolom Horizontal per Toko/Kategori) */
+html[data-layout="kanban"] .wrap {
+  max-width: 100%;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+html[data-layout="kanban"] #app {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 14px;
+  padding-bottom: 16px;
+  align-items: stretch;
+}
+html[data-layout="kanban"] #app > .period-bar,
+html[data-layout="kanban"] #app > .store-bar,
+html[data-layout="kanban"] #app > .sumh,
+html[data-layout="kanban"] #app > .bar,
+html[data-layout="kanban"] #app > .sub {
+  display: none;
+}
+html[data-layout="kanban"] #app > .card,
+html[data-layout="kanban"] #app > .hero {
+  flex: 0 0 380px;
+  max-width: 380px;
+  margin-bottom: 0;
+  max-height: 78vh;
+  overflow-y: auto;
+}
+html[data-layout="kanban"] #app > .dx,
+html[data-layout="kanban"] #app > .upd-grid {
+  flex: 1 0 100%;
+}
+
+/* 7. PREVIEW PANE (Split Layar: Kiri Utama, Kanan Panel Preview Cepat) */
+html[data-layout="preview-pane"] .wrap {
+  max-width: 1480px;
+}
+html[data-layout="preview-pane"] .split-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) 360px;
+  gap: 16px;
+  align-items: start;
+}
+.preview-side-panel {
+  position: sticky;
+  top: 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: var(--shadow-md);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+.preview-side-panel h4 {
+  margin: 0 0 10px;
+  font-size: 14.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+@media (max-width: 960px) {
+  html[data-layout="preview-pane"] .split-shell {
+    grid-template-columns: 1fr;
+  }
+  .preview-side-panel { position: static; max-height: none; }
+}
+
+/* 8. DETAILS PANE (Split Layar: Kiri Utama, Kanan Panel Statistik & Target Detail) */
+html[data-layout="details-pane"] .wrap {
+  max-width: 1480px;
+}
+html[data-layout="details-pane"] .split-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) 380px;
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 960px) {
+  html[data-layout="details-pane"] .split-shell {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+.brand-subnav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-soft);
+  padding: 5px;
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.brand-subtab {
+  padding: 8px 16px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--sub);
+  font-size: 13px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.brand-subtab:hover {
+  color: var(--text);
+  background: rgba(29, 78, 216, 0.06);
+}
+.brand-subtab.active {
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25);
+}
+html[data-theme="dark"] .brand-subtab.active {
+  background: #3b82f6;
+  color: #ffffff;
+}
+
 </style>
 </head>
 <body>
@@ -806,13 +1188,83 @@ html[data-view="mobile"] .dx .two { grid-template-columns: 1fr !important; }
   <div class="hdrin">
     <div class="hdrl">
       <span class="sbadge">SAMSUNG</span>
-      <div><h1>REPORT PERFORMANCE GTN v12</h1><div class="hdrsub">PT Global Teknologi Niaga &bull; Retail Store Performance</div></div>
+      <div><h1>REPORT PERFORMANCE GTN v13</h1><div class="hdrsub">PT Global Teknologi Niaga &bull; Retail Store Performance</div></div>
     </div>
     <div class="hdrr">
       <span class="livepill" id="mode-pill">Memuat...</span>
       <button type="button" class="view-btn" id="btn-view" title="Ganti tampilan Desktop / HP seperti Google Chrome">💻 Desktop</button>
       <button type="button" class="theme-btn" id="btn-theme" title="Ganti tema terang / gelap">🌙 Gelap</button>
       <button type="button" class="btn sec" id="btn-refresh">↻ Refresh</button>
+      <div class="layout-menu-wrap" id="layout-menu-wrap">
+        <button type="button" class="layout-trigger" id="btn-layout-menu" title="Pilih gaya tampilan halaman">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span id="layout-current-label">Details</span>
+          <span style="font-size:10px;opacity:0.85">▾</span>
+        </button>
+        <div class="layout-dropdown" id="layout-dropdown">
+          <div class="layout-sec-lbl">Tampilan Standar</div>
+          <button type="button" class="layout-item" data-layout-opt="small-icons">
+            <span class="layout-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>
+              <span>Small icons<small class="layout-item-sub">Grid ringkas &amp; padat</small></span>
+            </span>
+            <span class="layout-check"></span>
+          </button>
+          <button type="button" class="layout-item" data-layout-opt="list">
+            <span class="layout-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+              <span>List<small class="layout-item-sub">Daftar baris cepat</small></span>
+            </span>
+            <span class="layout-check"></span>
+          </button>
+          <button type="button" class="layout-item" data-layout-opt="details">
+            <span class="layout-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="3" y1="14" x2="21" y2="14"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+              <span>Details<small class="layout-item-sub">Tabel &amp; data lengkap</small></span>
+            </span>
+            <span class="layout-check"></span>
+          </button>
+          <button type="button" class="layout-item" data-layout-opt="tiles">
+            <span class="layout-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/></svg>
+              <span>Tiles<small class="layout-item-sub">Kartu 2 kolom sejajar</small></span>
+            </span>
+            <span class="layout-check"></span>
+          </button>
+          <button type="button" class="layout-item" data-layout-opt="content">
+            <span class="layout-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="7" r="2"/><line x1="10" y1="7" x2="20" y2="7"/><circle cx="5" cy="17" r="2"/><line x1="10" y1="17" x2="20" y2="17"/></svg>
+              <span>Content<small class="layout-item-sub">Fokus KPI utama saja</small></span>
+            </span>
+            <span class="layout-check"></span>
+          </button>
+
+          <div class="layout-sep"></div>
+          <div class="layout-sec-lbl">Panel &amp; Tampilan Ekstra</div>
+
+          <button type="button" class="layout-item" data-layout-opt="details-pane">
+            <span class="layout-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="14" y1="4" x2="14" y2="20"/><line x1="16.5" y1="8" x2="18.5" y2="8"/><line x1="16.5" y1="12" x2="18.5" y2="12"/></svg>
+              <span>Details pane<small class="layout-item-sub">Panel info toko &amp; FL di kanan</small></span>
+            </span>
+            <span class="layout-check"></span>
+          </button>
+          <button type="button" class="layout-item" data-layout-opt="preview-pane">
+            <span class="layout-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="14" y1="4" x2="14" y2="20"/></svg>
+              <span>Preview pane<small class="layout-item-sub">Ringkasan cepat &amp; Top FL</small></span>
+            </span>
+            <span class="layout-check"></span>
+          </button>
+          <button type="button" class="layout-item" data-layout-opt="kanban">
+            <span class="layout-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="9.5" y="4" width="5" height="12" rx="1"/><rect x="16" y="4" width="5" height="14" rx="1"/></svg>
+              <span>Board / Kanban<small class="layout-item-sub">Geser horizontal per kartu</small></span>
+            </span>
+            <span class="layout-check"></span>
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -822,7 +1274,7 @@ html[data-view="mobile"] .dx .two { grid-template-columns: 1fr !important; }
     <button type="button" class="tab" data-t="category">Category</button>
     <button type="button" class="tab" data-t="dash">Insentif</button>
     <button type="button" class="tab" data-t="detail">Detail &amp; Grafik</button>
-    <button type="button" class="tab" data-t="input">Input Harian</button>
+    <button type="button" class="tab" data-t="bybrand">By Brand</button>
     <button type="button" class="tab" data-t="import">Impor RAW</button>
     <button type="button" class="tab" data-t="master">Master Data</button>
     <button type="button" class="tab" data-t="hourly">Update 2 Jam</button>
@@ -954,6 +1406,116 @@ function cycleViewMode() {
   }
 }
 applyViewMode(currentView);
+
+const LAYOUT_KEY = 'gtn_page_layout_v1';
+const LAYOUT_LABELS = {
+  'small-icons': 'Small icons',
+  'list': 'List',
+  'details': 'Details',
+  'tiles': 'Tiles',
+  'content': 'Content',
+  'details-pane': 'Details pane',
+  'preview-pane': 'Preview pane',
+  'kanban': 'Board / Kanban'
+};
+let currentLayout = 'details';
+try {
+  const savedL = localStorage.getItem(LAYOUT_KEY);
+  if (savedL && LAYOUT_LABELS[savedL]) currentLayout = savedL;
+} catch (e) {}
+
+function applyPageLayout(mode, shouldRender = false) {
+  if (!LAYOUT_LABELS[mode]) mode = 'details';
+  currentLayout = mode;
+  document.documentElement.setAttribute('data-layout', mode);
+  try { localStorage.setItem(LAYOUT_KEY, mode); } catch (e) {}
+
+  const lbl = document.getElementById('layout-current-label');
+  if (lbl) lbl.textContent = LAYOUT_LABELS[mode];
+
+  document.querySelectorAll('[data-layout-opt]').forEach(btn => {
+    const isAct = btn.dataset.layoutOpt === mode;
+    btn.classList.toggle('active', isAct);
+    const chk = btn.querySelector('.layout-check');
+    if (chk) chk.textContent = isAct ? '✓' : '';
+  });
+
+  if (shouldRender) render();
+}
+
+function buildSidePaneHtml(mode) {
+  const periods = getPeriods();
+  const p = periods.includes(selectedPeriod) ? selectedPeriod : periods[0];
+  const pr = periodProgress(p);
+  const storesF = gStoreSel ? cfg.stores.filter(x => x.id === gStoreSel) : cfg.stores;
+
+  let totTarget = 0, totActual = 0, eligCount = 0;
+  storesF.forEach(st => {
+    const sc = storeScore(st, p);
+    totTarget += sc.targetTotal;
+    totActual += sc.actualTotal;
+    if (sc.eligible) eligCount++;
+  });
+  const achAll = totTarget ? totActual / totTarget : 0;
+  const estAll = (pr.left > 0 && pr.elapsed > 0) ? (totActual / pr.elapsed) * pr.days : totActual;
+
+  if (mode === 'preview-pane') {
+    const topFl = cfg.staff
+      .filter(x => x.role === 'FL' && storesF.some(s => s.id === x.storeId))
+      .map(fl => {
+        const a = staffAgg(fl.id, p);
+        const st = cfg.stores.find(s => s.id === fl.storeId);
+        return { name: fl.name, store: st ? st.name : '-', total: a.total };
+      })
+      .sort((a, b) => b.total - a.total)
+      .slice(0, 6);
+
+    return `<aside class="preview-side-panel">
+      <h4><span>👁️ Preview Pane</span><span class="badge good">${esc(formatPeriodLabel(p))}</span></h4>
+      <div class="tiles" style="grid-template-columns:1fr 1fr;margin-bottom:10px">
+        <div class="tile"><span>Total Sales MTD</span><b>Rp ${fmt(totActual)}</b></div>
+        <div class="tile"><span>Achievement</span><b class="${achAll >= 1 ? 'good' : ''}">${pct(achAll)}</b></div>
+        <div class="tile"><span>Estimasi Akhir</span><b>Rp ${fmt(estAll)}</b></div>
+        <div class="tile"><span>Toko Eligible</span><b>${eligCount} / ${storesF.length}</b></div>
+      </div>
+      <div style="font-size:12px;font-weight:800;margin:10px 0 6px;color:var(--sub)">🏆 TOP 6 FRONTLINER</div>
+      ${topFl.length ? topFl.map((f, i) => `
+        <div class="lb" style="padding:6px 0">
+          <span class="rk" style="font-size:13px">${i + 1}</span>
+          <div class="lbm">
+            <div class="lbn" style="font-size:12.5px">${esc(f.name)}</div>
+            <div class="muted" style="font-size:11px">${esc(f.store)}</div>
+          </div>
+          <b style="font-size:12px">Rp ${fmt(f.total)}</b>
+        </div>
+      `).join('') : '<div class="muted" style="font-size:12px">Belum ada data penjualan.</div>'}
+    </aside>`;
+  }
+
+  // Details pane
+  return `<aside class="preview-side-panel">
+    <h4><span>📋 Details Pane</span><span class="badge warn">Time Gone ${pct(pr.elapsed / pr.days)}</span></h4>
+    <div style="font-size:12px;color:var(--sub);margin-bottom:10px">
+      Hari berjalan: <b>${pr.elapsed}</b> / ${pr.days} hari (sisa <b>${pr.left}</b> hari)
+    </div>
+    <div style="font-size:12px;font-weight:800;margin:8px 0 6px;color:var(--sub)">🏪 STATUS &amp; GAP PER TOKO</div>
+    ${storesF.map(st => {
+      const sc = storeScore(st, p);
+      const gap = sc.actualTotal - sc.targetTotal;
+      return `<div style="padding:8px 0;border-bottom:1px solid var(--border)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+          <b style="font-size:12.5px">${esc(st.name)}</b>
+          <span class="badge ${sc.eligible ? 'good' : 'bad'}" style="font-size:10.5px">${pct(sc.score)}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-top:3px" class="muted">
+          <span>Act: Rp ${fmt(sc.actualTotal)}</span>
+          <span class="${gap >= 0 ? 'good' : 'bad'}">${gap >= 0 ? '+' : '−'}${fmt(Math.abs(gap))}</span>
+        </div>
+      </div>`;
+    }).join('')}
+  </aside>`;
+}
+
 
 const uid = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 const fmt = n => (Number(n) || 0).toLocaleString('id-ID', { maximumFractionDigits: 0 });
@@ -2913,19 +3475,891 @@ function wireHourly() {
   };
 }
 
+
+const BRAND_COLS = [
+  { key: 'accy1p', label: 'Accy 1P', icon: '🎧' },
+  { key: 'accy3p', label: 'Accy 3P', icon: '🔌' },
+  { key: 'apple', label: 'Apple', icon: '🍎' },
+  { key: 'huawei', label: 'Huawei', icon: '🌸' },
+  { key: 'infinix', label: 'Infinix', icon: '⚡' },
+  { key: 'oppo', label: 'Oppo', icon: '🟢' },
+  { key: 'samsung', label: 'Samsung', icon: '📱' },
+  { key: 'vasIns', label: 'VAS - Insurance', icon: '🛡️' },
+  { key: 'vasProv', label: 'VAS - Provider', icon: '📶' },
+  { key: 'vivo', label: 'Vivo', icon: '🔵' },
+  { key: 'xiaomi', label: 'Xiaomi', icon: '🟠' }
+];
+
+const DEFAULT_STORE_BRAND_TARGETS = {
+  'BLIBLI STORE - CILEDUG': {
+    accy1p: 23904149, accy3p: 20135920, apple: 1102506138, huawei: 79095287,
+    infinix: 17120229, oppo: 47683389, samsung: 370190029, vasIns: 12256251,
+    vasProv: 10440510, vivo: 12844022, xiaomi: 57824078
+  },
+  'HUAWEI STORE CILEGON CENTER MALL': {
+    accy1p: 0, accy3p: 0, apple: 0, huawei: 1016999999,
+    infinix: 0, oppo: 0, samsung: 0, vasIns: 0,
+    vasProv: 0, vivo: 0, xiaomi: 0
+  },
+  'SEP CEGER': {
+    accy1p: 19250000, accy3p: 8250000, apple: 0, huawei: 0,
+    infinix: 0, oppo: 0, samsung: 512600000, vasIns: 5346000,
+    vasProv: 4553999, vivo: 0, xiaomi: 0
+  },
+  'SEP CILEDUG': {
+    accy1p: 26705000, accy3p: 11444999, apple: 0, huawei: 0,
+    infinix: 0, oppo: 0, samsung: 711116000, vasIns: 7416360,
+    vasProv: 6317640, vivo: 0, xiaomi: 0
+  },
+  'SEP CITRA RAYA CIKUPA': {
+    accy1p: 21000000, accy3p: 9000000, apple: 0, huawei: 0,
+    infinix: 0, oppo: 0, samsung: 559200000, vasIns: 5832000,
+    vasProv: 4968000, vivo: 0, xiaomi: 0
+  },
+  'SES BINTARO': {
+    accy1p: 54390000, accy3p: 23310000, apple: 0, huawei: 0,
+    infinix: 0, oppo: 0, samsung: 1448328000, vasIns: 15104880,
+    vasProv: 12867120, vivo: 0, xiaomi: 0
+  }
+};
+
+const DEFAULT_FL_BRAND_TARGETS = {
+  'BIG ADAM': {
+    accy1p: 5976037, accy3p: 5033980, apple: 275626535, huawei: 19773822,
+    infinix: 4280057, oppo: 11920847, samsung: 92547507, vasIns: 3064063,
+    vasProv: 2610128, vivo: 3211006, xiaomi: 14456020
+  },
+  'LINA AMWI': {
+    accy1p: 5976037, accy3p: 5033980, apple: 275626535, huawei: 19773822,
+    infinix: 4280057, oppo: 11920847, samsung: 92547507, vasIns: 3064063,
+    vasProv: 2610128, vivo: 3211006, xiaomi: 14456020
+  },
+  'RAMA ANDRIYAN': {
+    accy1p: 5976037, accy3p: 5033980, apple: 275626535, huawei: 19773822,
+    infinix: 4280057, oppo: 11920847, samsung: 92547507, vasIns: 3064063,
+    vasProv: 2610128, vivo: 3211006, xiaomi: 14456020
+  },
+  'RIYAN SETIYAWAN': {
+    accy1p: 5976037, accy3p: 5033980, apple: 275626535, huawei: 19773822,
+    infinix: 4280057, oppo: 11920847, samsung: 92547507, vasIns: 3064063,
+    vasProv: 2610128, vivo: 3211006, xiaomi: 14456020
+  },
+  'LINDA LISTIANA SARI': {
+    accy1p: 0, accy3p: 0, apple: 0, huawei: 254250000,
+    infinix: 0, oppo: 0, samsung: 0, vasIns: 0, vasProv: 0, vivo: 0, xiaomi: 0
+  },
+  'NABILA YUNITA': {
+    accy1p: 0, accy3p: 0, apple: 0, huawei: 254250000,
+    infinix: 0, oppo: 0, samsung: 0, vasIns: 0, vasProv: 0, vivo: 0, xiaomi: 0
+  },
+  'TASYA ANANDA JUAENI': {
+    accy1p: 0, accy3p: 0, apple: 0, huawei: 254250000,
+    infinix: 0, oppo: 0, samsung: 0, vasIns: 0, vasProv: 0, vivo: 0, xiaomi: 0
+  },
+  'VILLY ADI FERNADO': {
+    accy1p: 0, accy3p: 0, apple: 0, huawei: 254250000,
+    infinix: 0, oppo: 0, samsung: 0, vasIns: 0, vasProv: 0, vivo: 0, xiaomi: 0
+  },
+  'DEVI JULIANTI': {
+    accy1p: 6416667, accy3p: 2750000, apple: 0, huawei: 0,
+    infinix: 0, oppo: 0, samsung: 170866667, vasIns: 1782000,
+    vasProv: 1518000, vivo: 0, xiaomi: 0
+  },
+  'FANIA RIZKYA AMELIA HUSEIN': {
+    accy1p: 6416667, accy3p: 2750000, apple: 0, huawei: 0,
+    infinix: 0, oppo: 0, samsung: 170866667, vasIns: 1782000,
+    vasProv: 1518000, vivo: 0, xiaomi: 0
+  },
+  'NOER CHOERIYYAH': {
+    accy1p: 6416667, accy3p: 2750000, apple: 0, huawei: 0,
+    infinix: 0, oppo: 0, samsung: 170866667, vasIns: 1782000,
+    vasProv: 1518000, vivo: 0, xiaomi: 0
+  },
+  'ADILLA ABIANTI': {
+    accy1p: 6676250, accy3p: 2861250, apple: 0, huawei: 0,
+    infinix: 0, oppo: 0, samsung: 177779000, vasIns: 1854090,
+    vasProv: 1579410, vivo: 0, xiaomi: 0
+  },
+  'LIA SAFITRI': {
+    accy1p: 6676250, accy3p: 2861250, apple: 0, huawei: 0,
+    infinix: 0, oppo: 0, samsung: 177779000, vasIns: 1854090,
+    vasProv: 1579410, vivo: 0, xiaomi: 0
+  },
+  'MOHAMAD WISNU PRANATA': {
+    accy1p: 6676250, accy3p: 2861250, apple: 0, huawei: 0,
+    infinix: 0, oppo: 0, samsung: 177779000, vasIns: 1854090,
+    vasProv: 1579410, vivo: 0, xiaomi: 0
+  },
+  'YOSEFUS ANDRIANO': {
+    accy1p: 6676250, accy3p: 2861250, apple: 0, huawei: 0,
+    infinix: 0, oppo: 0, samsung: 177779000, vasIns: 1854090,
+    vasProv: 1579410, vivo: 0, xiaomi: 0
+  },
+  'DELLA PUSPITA RM': {
+    accy1p: 5250000, accy3p: 2250000, apple: 0, huawei: 0,
+    infinix: 0, oppo: 0, samsung: 139800000, vasIns: 1458000,
+    vasProv: 1242000, vivo: 0, xiaomi: 0
+  },
+  'NUR KHOFIFAH': {
+    accy1p: 5250000, accy3p: 2250000, apple: 0, huawei: 0,
+    infinix: 0, oppo: 0, samsung: 139800000, vasIns: 1458000,
+    vasProv: 1242000, vivo: 0, xiaomi: 0
+  },
+  'SYAFRI ROMADHAN': {
+    accy1p: 5250000, accy3p: 2250000, apple: 0, huawei: 0,
+    infinix: 0, oppo: 0, samsung: 139800000, vasIns: 1458000,
+    vasProv: 1242000, vivo: 0, xiaomi: 0
+  },
+  'YOLA NURUL FITRIANI': {
+    accy1p: 5250000, accy3p: 2250000, apple: 0, huawei: 0,
+    infinix: 0, oppo: 0, samsung: 139800000, vasIns: 1458000,
+    vasProv: 1242000, vivo: 0, xiaomi: 0
+  },
+  'ALIZA CITRA CANTIKA': {
+    accy1p: 10878000, accy3p: 4662000, apple: 0, huawei: 0,
+    infinix: 0, oppo: 0, samsung: 289665600, vasIns: 3020976,
+    vasProv: 2573424, vivo: 0, xiaomi: 0
+  },
+  'CHINTIA NABILA NAMIRI': {
+    accy1p: 10878000, accy3p: 4662000, apple: 0, huawei: 0,
+    infinix: 0, oppo: 0, samsung: 289665600, vasIns: 3020976,
+    vasProv: 2573424, vivo: 0, xiaomi: 0
+  },
+  'GILANG ARDI SAPUTRA': {
+    accy1p: 10878000, accy3p: 4662000, apple: 0, huawei: 0,
+    infinix: 0, oppo: 0, samsung: 289665600, vasIns: 3020976,
+    vasProv: 2573424, vivo: 0, xiaomi: 0
+  },
+  'MUHAMMAD EGI RENALDY': {
+    accy1p: 10878000, accy3p: 4662000, apple: 0, huawei: 0,
+    infinix: 0, oppo: 0, samsung: 289665600, vasIns: 3020976,
+    vasProv: 2573424, vivo: 0, xiaomi: 0
+  },
+  'NADA SAFITRI': {
+    accy1p: 10878000, accy3p: 4662000, apple: 0, huawei: 0,
+    infinix: 0, oppo: 0, samsung: 289665600, vasIns: 3020976,
+    vasProv: 2573424, vivo: 0, xiaomi: 0
+  }
+};
+
+const BRAND_TG_KEY = 'gtn_brand_targets_v1';
+const BRAND_LOCK_KEY = 'gtn_brand_locks_v1';
+let brandTargetsStore = {};
+try { brandTargetsStore = JSON.parse(localStorage.getItem(BRAND_TG_KEY) || '{}'); } catch (e) {}
+let brandLocks = {};
+try { brandLocks = JSON.parse(localStorage.getItem(BRAND_LOCK_KEY) || '{}'); } catch (e) {}
+
+let activeBrandKey = 'ALL';
+let brandSubMenu = 'overview'; // 'overview' | 'fl_target'
+let brandEditOpen = false;
+let brandFlSearch = '';
+let brandFlSort = 'ach';
+
+const emptyBrandObj = () => {
+  const o = {};
+  BRAND_COLS.forEach(c => { o[c.key] = 0; });
+  return o;
+};
+
+function findBrandPreset(mapObj, name) {
+  const n = norm(name);
+  if (!n) return null;
+  if (mapObj[n]) return { ...mapObj[n] };
+  for (const [k, v] of Object.entries(mapObj)) {
+    if (norm(k) === n) return { ...v };
+  }
+  return null;
+}
+
+function getStoreBrandTarget(store, period) {
+  const p = period || selectedPeriod || localYM();
+  if (p === 'ALL') {
+    const res = emptyBrandObj();
+    getActiveMonthList().forEach(mp => {
+      const m = getStoreBrandTarget(store, mp);
+      BRAND_COLS.forEach(c => { res[c.key] += m[c.key] || 0; });
+    });
+    return res;
+  }
+  const saved = brandTargetsStore[p] && brandTargetsStore[p].stores && brandTargetsStore[p].stores[store.id];
+  if (saved) {
+    const res = emptyBrandObj();
+    BRAND_COLS.forEach(c => { res[c.key] = +saved[c.key] || 0; });
+    return res;
+  }
+  const preset = findBrandPreset(DEFAULT_STORE_BRAND_TARGETS, store.name);
+  if (preset) return preset;
+  const tg = getStoreTarget(store, p);
+  const res = emptyBrandObj();
+  res.accy1p = Math.round((tg.targetAcc || 0) * 0.7);
+  res.accy3p = Math.max((tg.targetAcc || 0) - res.accy1p, 0);
+  res.samsung = tg.targetDevice || 0;
+  res.vasIns = Math.round((tg.targetVas || 0) / 2);
+  res.vasProv = Math.max((tg.targetVas || 0) - res.vasIns, 0);
+  return res;
+}
+
+function getFlBrandTarget(fl, period) {
+  const p = period || selectedPeriod || localYM();
+  if (p === 'ALL') {
+    const res = emptyBrandObj();
+    getActiveMonthList().forEach(mp => {
+      const m = getFlBrandTarget(fl, mp);
+      BRAND_COLS.forEach(c => { res[c.key] += m[c.key] || 0; });
+    });
+    return res;
+  }
+  const saved = brandTargetsStore[p] && brandTargetsStore[p].fl && brandTargetsStore[p].fl[fl.id];
+  if (saved) {
+    const res = emptyBrandObj();
+    BRAND_COLS.forEach(c => { res[c.key] = +saved[c.key] || 0; });
+    return res;
+  }
+  const preset = findBrandPreset(DEFAULT_FL_BRAND_TARGETS, fl.name);
+  if (preset) return preset;
+  const st = cfg.stores.find(s => s.id === fl.storeId);
+  if (!st) return emptyBrandObj();
+  const flCnt = cfg.staff.filter(x => x.storeId === st.id && x.role === 'FL').length || 1;
+  const stTg = getStoreBrandTarget(st, p);
+  const res = emptyBrandObj();
+  BRAND_COLS.forEach(c => { res[c.key] = Math.round((stTg[c.key] || 0) / flCnt); });
+  return res;
+}
+
+function classifyRawBrandBucket(r) {
+  const comp = compOf(r.c);
+  const cat = String(r.c || '').toUpperCase();
+  const br = String(r.b || '').toUpperCase();
+  const prod = String(r.n || '').toUpperCase();
+  const full = `${cat} ${br} ${prod}`;
+
+  if (comp === 'vas') {
+    if (/^INS|INSURANCE|ASURANSI|CARE\+|SC\+|WARRANTY/i.test(full)) return 'vasIns';
+    return 'vasProv';
+  }
+  if (comp === 'acc') {
+    if (/1P|SAMSUNG|APPLE|HUAWEI|XIAOMI|OPPO|VIVO|INFINIX/i.test(br) && !/3P|REDIGO|FORTEGIE|EVOLT|MEDPOIN|BASEUS|ANKER|UGREEN/i.test(br)) {
+      return 'accy1p';
+    }
+    if (/1P/i.test(cat)) return 'accy1p';
+    return 'accy3p';
+  }
+  if (comp === 'device') {
+    if (/APPLE|IPHONE|IPAD|MACBOOK/i.test(full)) return 'apple';
+    if (/HUAWEI/i.test(full)) return 'huawei';
+    if (/INFINIX/i.test(full)) return 'infinix';
+    if (/OPPO/i.test(full)) return 'oppo';
+    if (/VIVO/i.test(full)) return 'vivo';
+    if (/XIAOMI|REDMI|POCO/i.test(full)) return 'xiaomi';
+    return 'samsung';
+  }
+  return null;
+}
+
+function aggregateRawByBrand(rowsList) {
+  const valMap = emptyBrandObj();
+  const qtyMap = emptyBrandObj();
+  rowsList.forEach(r => {
+    const bKey = classifyRawBrandBucket(r);
+    if (!bKey) return;
+    valMap[bKey] += +r.v || 0;
+    qtyMap[bKey] += +r.q || 0;
+  });
+  return { val: valMap, qty: qtyMap };
+}
+
+function isBrandTargetLocked(p) {
+  if (p === 'ALL') return true;
+  if (Object.prototype.hasOwnProperty.call(brandLocks, p)) return Boolean(brandLocks[p]);
+  return true;
+}
+
+function renderBrandFlSubMenu(storesF, staffF, rs, pr, live, locked) {
+  const visibleCols = activeBrandKey === 'ALL' ? BRAND_COLS : BRAND_COLS.filter(c => c.key === activeBrandKey);
+  const estOf = v => (live && pr.elapsed > 0 ? (v / pr.elapsed) * pr.days : v);
+  const activeColObj = activeBrandKey === 'ALL' ? null : BRAND_COLS.find(c => c.key === activeBrandKey);
+
+  const qLower = brandFlSearch.toLowerCase().trim();
+  const flPerfList = staffF.map(fl => {
+    const st = cfg.stores.find(s => s.id === fl.storeId);
+    const flB = getFlBrandTarget(fl, selectedPeriod);
+    const flRows = rs.filter(r => r.p === fl.id);
+
+    let targetSum = 0;
+    let actualSum = 0;
+    let qtySum = 0;
+    const perBrand = {};
+
+    BRAND_COLS.forEach(c => {
+      const bRows = flRows.filter(r => classifyRawBrandBucket(r) === c.key);
+      const bAc = bRows.reduce((t, r) => t + (+r.v || 0), 0);
+      const bQt = bRows.reduce((t, r) => t + (+r.q || 0), 0);
+      const bTg = flB[c.key] || 0;
+      perBrand[c.key] = { tg: bTg, ac: bAc, qt: bQt, ach: bTg ? bAc / bTg : 0 };
+    });
+
+    visibleCols.forEach(c => {
+      targetSum += perBrand[c.key].tg;
+      actualSum += perBrand[c.key].ac;
+      qtySum += perBrand[c.key].qt;
+    });
+
+    const estSum = estOf(actualSum);
+    const gapSum = targetSum - actualSum;
+    const achSum = targetSum ? actualSum / targetSum : 0;
+    const estAchSum = targetSum ? estSum / targetSum : 0;
+
+    return {
+      fl,
+      storeName: st ? st.name : '-',
+      flB,
+      perBrand,
+      targetSum,
+      actualSum,
+      qtySum,
+      estSum,
+      gapSum,
+      achSum,
+      estAchSum
+    };
+  }).filter(item => {
+    if (!qLower) return true;
+    return (item.fl.name + ' ' + item.storeName).toLowerCase().includes(qLower);
+  });
+
+  const sorters = {
+    ach: (a, b) => (b.achSum - a.achSum) || (b.actualSum - a.actualSum),
+    actual: (a, b) => b.actualSum - a.actualSum,
+    target: (a, b) => b.targetSum - a.targetSum,
+    gap: (a, b) => b.gapSum - a.gapSum,
+    name: (a, b) => a.fl.name.localeCompare(b.fl.name)
+  };
+  flPerfList.sort(sorters[brandFlSort] || sorters.ach);
+
+  let totFlTarget = 0, totFlActual = 0, totFlQty = 0, totFlEst = 0;
+  flPerfList.forEach(x => {
+    totFlTarget += x.targetSum;
+    totFlActual += x.actualSum;
+    totFlQty += x.qtySum;
+    totFlEst += x.estSum;
+  });
+  const totFlGap = totFlTarget - totFlActual;
+  const totFlAch = totFlTarget ? totFlActual / totFlTarget : 0;
+
+  const flGrandByCol = emptyBrandObj();
+  staffF.forEach(fl => {
+    const bObj = getFlBrandTarget(fl, selectedPeriod);
+    BRAND_COLS.forEach(c => { flGrandByCol[c.key] += bObj[c.key] || 0; });
+  });
+  const flGrandAllCols = BRAND_COLS.reduce((t, c) => t + flGrandByCol[c.key], 0);
+
+  let out = `<div class="card" style="border-left:4px solid var(--accent)">
+    <h3>
+      <span>👤 FL &amp; Target By Brand ${activeColObj ? `— ${activeColObj.icon} ${esc(activeColObj.label)}` : '(Semua Brand)'}</span>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        ${selectedPeriod !== 'ALL' ? `<button type="button" class="btn sec sm" id="btn-brand-lock">${locked ? '🔒 Target Terkunci (Klik untuk Edit)' : '🔓 Target Terbuka (Klik untuk Kunci)'}</button>` : ''}
+        ${selectedPeriod !== 'ALL' ? `<button type="button" class="btn sm" id="btn-brand-reset">↺ Reset Preset FL</button>` : ''}
+      </div>
+    </h3>
+    <div class="sub">
+      <span>Monitoring target individual Frontliner per brand, pencapaian MTD, gap, serta edit langsung target FL.</span>
+    </div>
+    <div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(135px,1fr));margin-top:8px">
+      <div class="tile"><span>Total Target FL</span><b>Rp ${fmt(totFlTarget)}</b></div>
+      <div class="tile"><span>Total Actual FL</span><b>Rp ${fmt(totFlActual)}</b></div>
+      <div class="tile"><span>Total Unit</span><b>${fmt(totFlQty)} Unit</b></div>
+      <div class="tile"><span>Gap Target FL</span><b class="${totFlGap <= 0 ? 'good' : 'bad'}">${totFlGap <= 0 ? '+' : '−'}${fmt(Math.abs(totFlGap))}</b></div>
+      <div class="tile"><span>Achievement FL</span><b class="${totFlAch >= 1 ? 'good' : ''}">${pct(totFlAch)}</b></div>
+      <div class="tile"><span>Estimasi Akhir</span><b>Rp ${fmt(totFlEst)}</b></div>
+    </div>
+    <div class="row" style="margin-top:10px;margin-bottom:4px">
+      <div>
+        <label>Cari Nama FL / Toko</label>
+        <input type="search" id="brand-fl-search" placeholder="Ketik nama FL atau toko..." value="${esc(brandFlSearch)}">
+      </div>
+      <div>
+        <label>Urutkan Berdasarkan</label>
+        <select id="brand-fl-sort">
+          <option value="ach" ${brandFlSort === 'ach' ? 'selected' : ''}>Achievement % Tertinggi</option>
+          <option value="actual" ${brandFlSort === 'actual' ? 'selected' : ''}>Actual Sales Tertinggi</option>
+          <option value="target" ${brandFlSort === 'target' ? 'selected' : ''}>Target Terbesar</option>
+          <option value="gap" ${brandFlSort === 'gap' ? 'selected' : ''}>Kekurangan (Gap) Terbesar</option>
+          <option value="name" ${brandFlSort === 'name' ? 'selected' : ''}>Nama FL (A–Z)</option>
+        </select>
+      </div>
+    </div>
+  </div>`;
+
+  out += `<div class="card">
+    <h3>📊 Pencapaian FL vs Target ${activeColObj ? `(${activeColObj.icon} ${esc(activeColObj.label)})` : '(Gabungan Brand)'}</h3>
+    <div class="scrollx"><table>
+      <tr>
+        <th>#</th>
+        <th>Nama FL</th>
+        <th>Toko</th>
+        <th>Target</th>
+        <th>Target/Hari</th>
+        <th>Actual MTD</th>
+        <th>Unit</th>
+        <th>Gap (+/−)</th>
+        <th>Ach%</th>
+        <th>Butuh/Hari</th>
+        <th>Estimasi Akhir</th>
+        <th>Est. Ach%</th>
+      </tr>
+      ${flPerfList.length ? flPerfList.map((x, idx) => {
+        const diff = x.actualSum - x.targetSum;
+        const need = live ? Math.max(x.gapSum, 0) / pr.left : 0;
+        return `<tr>
+          <td>${idx + 1}</td>
+          <td><b>${esc(x.fl.name)}</b></td>
+          <td class="muted">${esc(x.storeName)}</td>
+          <td>${fmt(x.targetSum)}</td>
+          <td>${fmt(x.targetSum / pr.days)}</td>
+          <td><b>${fmt(x.actualSum)}</b></td>
+          <td class="muted">${fmt(x.qtySum)}</td>
+          <td class="${diff >= 0 ? 'good' : 'bad'}">${(diff >= 0 ? '+' : '−') + fmt(Math.abs(diff))}</td>
+          <td><span class="badge ${x.achSum >= 1 ? 'good' : x.achSum >= 0.8 ? 'warn' : 'bad'}">${pct(x.achSum)}</span></td>
+          <td>${live ? fmt(need) : '-'}</td>
+          <td>${fmt(x.estSum)}</td>
+          <td class="${x.estAchSum >= 1 ? 'good' : ''}">${pct(x.estAchSum)}</td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="12" class="muted">Tidak ada data FL yang cocok dengan filter.</td></tr>`}
+      ${flPerfList.length ? `<tr style="font-weight:800;background:var(--surface-soft)">
+        <td colspan="3">GRAND TOTAL (${flPerfList.length} FL)</td>
+        <td>${fmt(totFlTarget)}</td>
+        <td>${fmt(totFlTarget / pr.days)}</td>
+        <td>${fmt(totFlActual)}</td>
+        <td>${fmt(totFlQty)}</td>
+        <td class="${totFlActual - totFlTarget >= 0 ? 'good' : 'bad'}">${(totFlActual - totFlTarget >= 0 ? '+' : '−') + fmt(Math.abs(totFlActual - totFlTarget))}</td>
+        <td><span class="badge ${totFlAch >= 1 ? 'good' : 'warn'}">${pct(totFlAch)}</span></td>
+        <td>${live ? fmt(Math.max(totFlGap, 0) / pr.left) : '-'}</td>
+        <td>${fmt(totFlEst)}</td>
+        <td>${pct(totFlTarget ? totFlEst / totFlTarget : 0)}</td>
+      </tr>` : ''}
+    </table></div>
+  </div>`;
+
+  out += `<div class="card">
+    <h3>
+      <span>🎯 Matriks Target FL per Brand (${esc(formatPeriodLabel(selectedPeriod))})</span>
+      <span class="badge ${locked ? 'bad' : 'good'}">${locked ? '🔒 Terkunci' : '🔓 Mode Edit Aktif'}</span>
+    </h3>
+    <div class="sub"><span>Klik tombol <b>🔒 Target Terkunci</b> di atas jika ingin mengubah angka target masing-masing FL per brand.</span></div>
+    <div class="scrollx"><table>
+      <tr>
+        <th class="brand-th-dark" style="position:sticky;left:0;z-index:3;text-align:left !important">NAMA FL &amp; TOKO</th>
+        <th class="brand-th-dark">TOTAL TARGET</th>
+        ${visibleCols.map(c => `<th class="brand-th-blue">${c.icon} ${esc(c.label)}</th>`).join('')}
+      </tr>
+      ${flPerfList.map(x => {
+        const rowTotAll = BRAND_COLS.reduce((t, c) => t + (x.flB[c.key] || 0), 0);
+        return `<tr>
+          <td style="position:sticky;left:0;background:var(--card);z-index:2">
+            <b>${esc(x.fl.name)}</b><br>
+            <span class="muted" style="font-size:11px">${esc(x.storeName)}</span>
+          </td>
+          <td style="text-align:right;font-weight:800;background:var(--surface-soft)">${fmt(rowTotAll)}</td>
+          ${visibleCols.map(c => {
+            const cellInfo = x.perBrand[c.key];
+            return `<td style="text-align:right">
+              <input type="text" inputmode="numeric" class="brand-input ${locked ? 'target-locked' : ''}"
+                data-btg-type="fl" data-btg-id="${esc(x.fl.id)}" data-btg-key="${c.key}"
+                value="${(x.flB[c.key] || 0) > 0 ? fmt(x.flB[c.key]) : '0'}" ${locked ? 'disabled' : ''}>
+              <div class="muted" style="font-size:10.5px;margin-top:3px">
+                Act: <b>${fmt(cellInfo.ac)}</b> (${pct(cellInfo.ach)})
+              </div>
+            </td>`;
+          }).join('')}
+        </tr>`;
+      }).join('')}
+      <tr style="font-weight:800;background:var(--surface-soft)">
+        <td style="position:sticky;left:0;background:var(--surface-soft);z-index:2">TOTAL SEMUA FL</td>
+        <td style="text-align:right">Rp ${fmt(flGrandAllCols)}</td>
+        ${visibleCols.map(c => `<td style="text-align:right">${fmt(flGrandByCol[c.key])}</td>`).join('')}
+      </tr>
+    </table></div>
+  </div>`;
+
+  out += `<h3 class="sumh">📋 Kartu Rincian Brand per Frontliner</h3>`;
+  flPerfList.forEach(x => {
+    const activeBrandsForFl = visibleCols.filter(c => (x.perBrand[c.key].tg > 0 || x.perBrand[c.key].ac > 0));
+    out += `<div class="card store ${x.achSum >= 1 && x.targetSum > 0 ? 'ok' : ''}">
+      <h3>
+        <span>👤 ${esc(x.fl.name)} <span class="muted" style="font-weight:500;font-size:12px">· ${esc(x.storeName)}</span></span>
+        <span class="badge ${x.achSum >= 1 && x.targetSum > 0 ? 'good' : x.achSum >= 0.8 ? 'warn' : 'bad'}">Ach ${pct(x.achSum)} &bull; Rp ${fmt(x.actualSum)} / ${fmt(x.targetSum)}</span>
+      </h3>
+      ${barRow('Total Pencapaian FL', x.actualSum, x.targetSum, live ? x.estSum : null)}
+      ${activeBrandsForFl.length ? `<div class="scrollx" style="margin-top:8px"><table>
+        <tr><th>Brand</th><th>Target</th><th>Actual MTD</th><th>Unit</th><th>Gap (+/−)</th><th>Ach%</th><th>Estimasi</th></tr>
+        ${activeBrandsForFl.map(c => {
+          const b = x.perBrand[c.key];
+          const g = b.ac - b.tg;
+          const bEst = estOf(b.ac);
+          return `<tr>
+            <td><b>${c.icon} ${esc(c.label)}</b></td>
+            <td>${fmt(b.tg)}</td>
+            <td><b>${fmt(b.ac)}</b></td>
+            <td class="muted">${fmt(b.qt)}</td>
+            <td class="${g >= 0 ? 'good' : 'bad'}">${(g >= 0 ? '+' : '−') + fmt(Math.abs(g))}</td>
+            <td><span class="badge ${b.ach >= 1 ? 'good' : b.ach >= 0.8 ? 'warn' : 'bad'}">${pct(b.ach)}</span></td>
+            <td>${fmt(bEst)}</td>
+          </tr>`;
+        }).join('')}
+      </table></div>` : `<div class="muted" style="font-size:12.5px">Belum ada target maupun transaksi brand untuk FL ini pada filter yang dipilih.</div>`}
+    </div>`;
+  });
+
+  return out;
+}
+
+function renderByBrand() {
+  const periods = getPeriods();
+  if (!periods.includes(selectedPeriod)) selectedPeriod = periods[0];
+  let html = renderPeriodBar('brand-period') + renderStoreBar();
+
+  if (!cfg.stores.length) {
+    return html + `<div class="card">Belum ada data toko. Buka tab <b>Master Data</b> untuk menambahkan toko dan tim.</div>`;
+  }
+
+  const pr = periodProgress(selectedPeriod);
+  const live = pr.elapsed > 0 && pr.left > 0;
+  const storesF = gStoreSel ? cfg.stores.filter(x => x.id === gStoreSel) : cfg.stores;
+  const staffF = cfg.staff.filter(x => x.role === 'FL' && norm(x.name) !== 'TANPA SALESMAN' && storesF.some(s => s.id === x.storeId));
+  const allStaffIds = new Set(cfg.staff.filter(x => storesF.some(s => s.id === x.storeId)).map(x => x.id));
+  const rs = rawAgg.filter(r => allStaffIds.has(r.p) && matchPeriod(r.d, selectedPeriod));
+
+  const storeTargetTotals = emptyBrandObj();
+  storesF.forEach(st => {
+    const stB = getStoreBrandTarget(st, selectedPeriod);
+    BRAND_COLS.forEach(c => { storeTargetTotals[c.key] += stB[c.key] || 0; });
+  });
+
+  const actualAgg = aggregateRawByBrand(rs);
+  const actMap = actualAgg.val;
+  const qtyMap = actualAgg.qty;
+  const estOf = v => (live && pr.elapsed > 0 ? (v / pr.elapsed) * pr.days : v);
+
+  let grandTargetAll = 0, grandActualAll = 0, grandEstAll = 0;
+  BRAND_COLS.forEach(c => {
+    grandTargetAll += storeTargetTotals[c.key] || 0;
+    grandActualAll += actMap[c.key] || 0;
+    grandEstAll += estOf(actMap[c.key] || 0);
+  });
+
+  const brandPills = [
+    `<button type="button" class="sg ${activeBrandKey === 'ALL' ? 'on' : ''}" data-brand-filter="ALL">Semua Brand (11)</button>`,
+    ...BRAND_COLS.map(c => `<button type="button" class="sg ${activeBrandKey === c.key ? 'on' : ''}" data-brand-filter="${c.key}">${c.icon} ${esc(c.label)}</button>`)
+  ].join('');
+
+  const locked = isBrandTargetLocked(selectedPeriod);
+
+  html += `<div class="card">
+    <h3>
+      <span>🏷️ Performance By Brand &amp; Sub-Kategori</span>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="badge ${pr.elapsed / pr.days >= 1 ? 'good' : 'warn'}">Time Gone ${pct(pr.elapsed / pr.days)}</span>
+        ${brandSubMenu === 'overview' ? `<button type="button" class="btn sec sm" id="btn-toggle-brand-edit">${brandEditOpen ? '▲ Tutup Tabel Target Brand' : '⚙️ Edit / Lihat Target Brand Toko'}</button>` : ''}
+      </div>
+    </h3>
+
+    <div class="brand-subnav">
+      <button type="button" class="brand-subtab ${brandSubMenu === 'overview' ? 'active' : ''}" data-brand-submenu="overview">📊 Ringkasan Brand &amp; Toko</button>
+      <button type="button" class="brand-subtab ${brandSubMenu === 'fl_target' ? 'active' : ''}" data-brand-submenu="fl_target">👤 FL dan Targetnya</button>
+    </div>
+
+    <div class="sub">
+      <span>Filter cepat per brand/komponen. Actual dihitung otomatis dari transaksi <b>Impor RAW</b>.</span>
+    </div>
+    <div class="dx" style="margin-bottom:4px"><div class="seg" style="margin-bottom:0">${brandPills}</div></div>
+  </div>`;
+
+  if (brandSubMenu === 'fl_target') {
+    return html + renderBrandFlSubMenu(storesF, staffF, rs, pr, live, locked);
+  }
+
+  if (brandEditOpen) {
+    const stRowsHtml = storesF.map(st => {
+      const bObj = getStoreBrandTarget(st, selectedPeriod);
+      const rowTot = BRAND_COLS.reduce((t, c) => t + (bObj[c.key] || 0), 0);
+      return `<tr>
+        <td style="position:sticky;left:0;background:var(--card);z-index:2"><b>${esc(st.name)}</b></td>
+        <td style="text-align:right;font-weight:800;background:var(--surface-soft)">${fmt(rowTot)}</td>
+        ${BRAND_COLS.map(c => `<td style="text-align:right">
+          <input type="text" inputmode="numeric" class="brand-input ${locked ? 'target-locked' : ''}"
+            data-btg-type="store" data-btg-id="${esc(st.id)}" data-btg-key="${c.key}"
+            value="${bObj[c.key] > 0 ? fmt(bObj[c.key]) : '0'}" ${locked ? 'disabled' : ''}>
+        </td>`).join('')}
+      </tr>`;
+    }).join('');
+
+    html += `<div class="card" style="border:2px solid var(--accent)">
+      <h3>
+        <span>🎯 Master Target Brand per Toko (${esc(formatPeriodLabel(selectedPeriod))})</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          ${selectedPeriod !== 'ALL' ? `<button type="button" class="btn sec sm" id="btn-brand-lock">${locked ? '🔒 Terkunci (Klik untuk Edit)' : '🔓 Terbuka (Klik untuk Kunci)'}</button>` : ''}
+          ${selectedPeriod !== 'ALL' ? `<button type="button" class="btn sm" id="btn-brand-reset">↺ Reset ke Preset Upload</button>` : ''}
+        </div>
+      </h3>
+      <div class="sub"><span>Untuk mengatur target per Frontliner (FL), silakan buka sub-menu <b>👤 FL dan Targetnya</b> di atas.</span></div>
+
+      <div class="scrollx"><table>
+        <tr>
+          <th class="brand-th-dark" style="position:sticky;left:0;z-index:3;text-align:left !important">TOKO</th>
+          <th class="brand-th-dark">TOTAL TARGET</th>
+          ${BRAND_COLS.map(c => `<th class="brand-th-blue">${esc(c.label)}</th>`).join('')}
+        </tr>
+        ${stRowsHtml}
+        <tr style="font-weight:800;background:var(--surface-soft)">
+          <td style="position:sticky;left:0;background:var(--surface-soft);z-index:2">TOTAL TOKO</td>
+          <td style="text-align:right">Rp ${fmt(grandTargetAll)}</td>
+          ${BRAND_COLS.map(c => `<td style="text-align:right">${fmt(storeTargetTotals[c.key])}</td>`).join('')}
+        </tr>
+      </table></div>
+    </div>`;
+  }
+
+  const visibleCols = activeBrandKey === 'ALL' ? BRAND_COLS : BRAND_COLS.filter(c => c.key === activeBrandKey);
+
+  html += `<div class="card">
+    <h3>📊 Ringkasan Pencapaian By Brand <span class="muted" style="font-weight:400;font-size:12px">${esc(formatPeriodLabel(selectedPeriod))}</span></h3>
+    <div class="scrollx"><table>
+      <tr>
+        <th>Brand / Komponen</th>
+        <th>Target</th>
+        <th>Target/Hari</th>
+        <th>Actual MTD</th>
+        <th>Unit</th>
+        <th>Gap MTD (+/−)</th>
+        <th>Ach%</th>
+        <th>Butuh/Hari</th>
+        <th>Estimasi Akhir</th>
+        <th>Est. Ach%</th>
+      </tr>
+      ${visibleCols.map(c => {
+        const tg = storeTargetTotals[c.key] || 0;
+        const ac = actMap[c.key] || 0;
+        const qt = qtyMap[c.key] || 0;
+        const es = estOf(ac);
+        const daily = tg / pr.days;
+        const diff = ac - tg;
+        const gap = Math.max(-diff, 0);
+        const ach = tg ? ac / tg : 0;
+        const estAch = tg ? es / tg : 0;
+        const diffTxt = (diff > 0 ? '+' : diff < 0 ? '−' : '') + fmt(Math.abs(diff));
+        return `<tr>
+          <td><b>${c.icon} ${esc(c.label)}</b></td>
+          <td>${fmt(tg)}</td>
+          <td>${fmt(daily)}</td>
+          <td><b>${fmt(ac)}</b></td>
+          <td class="muted">${fmt(qt)}</td>
+          <td class="${diff >= 0 ? 'good' : 'bad'}">${diffTxt}</td>
+          <td><span class="badge ${ach >= 1 ? 'good' : ach >= 0.8 ? 'warn' : 'bad'}">${pct(ach)}</span></td>
+          <td>${live ? fmt(gap / pr.left) : '-'}</td>
+          <td>${fmt(es)}</td>
+          <td class="${estAch >= 1 ? 'good' : ''}">${pct(estAch)}</td>
+        </tr>`;
+      }).join('')}
+      ${activeBrandKey === 'ALL' ? `<tr style="font-weight:800;background:var(--surface-soft)">
+        <td>GRAND TOTAL</td>
+        <td>${fmt(grandTargetAll)}</td>
+        <td>${fmt(grandTargetAll / pr.days)}</td>
+        <td>${fmt(grandActualAll)}</td>
+        <td>${fmt(Object.values(qtyMap).reduce((a, b) => a + b, 0))}</td>
+        <td class="${grandActualAll - grandTargetAll >= 0 ? 'good' : 'bad'}">${(grandActualAll - grandTargetAll >= 0 ? '+' : '−') + fmt(Math.abs(grandActualAll - grandTargetAll))}</td>
+        <td><span class="badge ${grandTargetAll && grandActualAll / grandTargetAll >= 1 ? 'good' : 'warn'}">${pct(grandTargetAll ? grandActualAll / grandTargetAll : 0)}</span></td>
+        <td>${live ? fmt(Math.max(grandTargetAll - grandActualAll, 0) / pr.left) : '-'}</td>
+        <td>${fmt(grandEstAll)}</td>
+        <td>${pct(grandTargetAll ? grandEstAll / grandTargetAll : 0)}</td>
+      </tr>` : ''}
+    </table></div>
+  </div>`;
+
+  visibleCols.forEach(c => {
+    const tg = storeTargetTotals[c.key] || 0;
+    const ac = actMap[c.key] || 0;
+    const qt = qtyMap[c.key] || 0;
+    const es = estOf(ac);
+    const ach = tg ? ac / tg : 0;
+    const estAch = tg ? es / tg : 0;
+    const gap = tg - ac;
+    const daily = tg / pr.days;
+    const need = pr.left > 0 ? Math.max(gap, 0) / pr.left : 0;
+
+    if (activeBrandKey === 'ALL' && tg === 0 && ac === 0) return;
+
+    const storeBreakdown = storesF.map(st => {
+      const stB = getStoreBrandTarget(st, selectedPeriod);
+      const stTg = stB[c.key] || 0;
+      const stStaffIds = new Set(cfg.staff.filter(x => x.storeId === st.id).map(x => x.id));
+      const stRows = rs.filter(r => (stStaffIds.has(r.p) || norm(r.sn) === norm(st.name)) && classifyRawBrandBucket(r) === c.key);
+      const stAc = stRows.reduce((t, r) => t + (+r.v || 0), 0);
+      const stQt = stRows.reduce((t, r) => t + (+r.q || 0), 0);
+      if (stTg === 0 && stAc === 0) return null;
+      return { name: st.name, tg: stTg, ac: stAc, qt: stQt, ach: stTg ? stAc / stTg : 0 };
+    }).filter(Boolean);
+
+    const flRanking = staffF.map(fl => {
+      const flB = getFlBrandTarget(fl, selectedPeriod);
+      const flTg = flB[c.key] || 0;
+      const flRows = rs.filter(r => r.p === fl.id && classifyRawBrandBucket(r) === c.key);
+      const flAc = flRows.reduce((t, r) => t + (+r.v || 0), 0);
+      const flQt = flRows.reduce((t, r) => t + (+r.q || 0), 0);
+      if (flTg === 0 && flAc === 0) return null;
+      const st = cfg.stores.find(s => s.id === fl.storeId);
+      return { name: fl.name, storeName: st ? st.name : '-', tg: flTg, ac: flAc, qt: flQt, ach: flTg ? flAc / flTg : 0 };
+    }).filter(Boolean).sort((a, b) => (b.ach - a.ach) || (b.ac - a.ac));
+
+    html += `<div class="card store ${ac >= tg && tg > 0 ? 'ok' : ''}">
+      <h3>
+        <span>${c.icon} ${esc(c.label)}</span>
+        <span class="badge ${ac >= tg && tg > 0 ? 'good' : ach >= 0.8 ? 'warn' : 'bad'}">Ach ${pct(ach)} &bull; ${fmt(qt)} Unit</span>
+      </h3>
+      ${barRow(`Progress ${c.label}`, ac, tg, live ? es : null)}
+      <div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(115px,1fr));margin-top:10px">
+        <div class="tile"><span>Target Bulan</span><b>${fmt(tg)}</b></div>
+        <div class="tile"><span>Target/Hari</span><b>${fmt(daily)}</b></div>
+        <div class="tile"><span>Actual MTD</span><b>${fmt(ac)}</b></div>
+        <div class="tile"><span>Gap Target</span><b class="${gap <= 0 ? 'good' : 'bad'}">${gap <= 0 ? '+' : '−'}${fmt(Math.abs(gap))}</b></div>
+        <div class="tile"><span>Achievement</span><b class="${ach >= 1 ? 'good' : ''}">${pct(ach)}</b></div>
+        <div class="tile"><span>Estimasi Akhir</span><b>${fmt(es)}</b></div>
+        <div class="tile"><span>Est. Ach%</span><b class="${estAch >= 1 ? 'good' : ''}">${pct(estAch)}</b></div>
+        <div class="tile"><span>Butuh/Hari</span><b>${live ? fmt(need) : '-'}</b></div>
+      </div>
+
+      ${storeBreakdown.length ? `<details open style="margin-top:8px">
+        <summary>🏪 Breakdown per Toko — ${esc(c.label)} (${storeBreakdown.length} Toko)</summary>
+        <div class="scrollx" style="margin-top:6px"><table>
+          <tr><th>Toko</th><th>Target</th><th>Actual MTD</th><th>Unit</th><th>Gap (+/−)</th><th>Ach%</th></tr>
+          ${storeBreakdown.map(x => {
+            const g = x.ac - x.tg;
+            return `<tr><td><b>${esc(x.name)}</b></td><td>${fmt(x.tg)}</td><td>${fmt(x.ac)}</td><td>${fmt(x.qt)}</td><td class="${g >= 0 ? 'good' : 'bad'}">${(g >= 0 ? '+' : '−') + fmt(Math.abs(g))}</td><td><span class="badge ${x.ach >= 1 ? 'good' : x.ach >= 0.8 ? 'warn' : 'bad'}">${pct(x.ach)}</span></td></tr>`;
+          }).join('')}
+        </table></div>
+      </details>` : ''}
+
+      ${flRanking.length ? `<details style="margin-top:8px">
+        <summary>👤 Ranking Frontliner — ${esc(c.label)} (${flRanking.length} FL)</summary>
+        <div class="scrollx" style="margin-top:6px"><table>
+          <tr><th>#</th><th>Frontliner</th><th>Toko</th><th>Target</th><th>Actual MTD</th><th>Unit</th><th>Gap (+/−)</th><th>Ach%</th></tr>
+          ${flRanking.map((x, idx) => {
+            const g = x.ac - x.tg;
+            return `<tr><td>${idx + 1}</td><td><b>${esc(x.name)}</b></td><td class="muted">${esc(x.storeName)}</td><td>${fmt(x.tg)}</td><td>${fmt(x.ac)}</td><td>${fmt(x.qt)}</td><td class="${g >= 0 ? 'good' : 'bad'}">${(g >= 0 ? '+' : '−') + fmt(Math.abs(g))}</td><td><span class="badge ${x.ach >= 1 ? 'good' : x.ach >= 0.8 ? 'warn' : 'bad'}">${pct(x.ach)}</span></td></tr>`;
+          }).join('')}
+        </table></div>
+      </details>` : ''}
+    </div>`;
+  });
+
+  return html;
+}
+
+function wireByBrand() {
+  const pSel = document.getElementById('brand-period');
+  if (pSel) pSel.onchange = () => { selectedPeriod = pSel.value; render(); };
+
+  document.querySelectorAll('[data-brand-submenu]').forEach(btn => {
+    btn.onclick = () => { brandSubMenu = btn.dataset.brandSubmenu; render(); };
+  });
+
+  document.querySelectorAll('[data-brand-filter]').forEach(btn => {
+    btn.onclick = () => { activeBrandKey = btn.dataset.brandFilter; render(); };
+  });
+
+  const flSearchInp = document.getElementById('brand-fl-search');
+  if (flSearchInp) {
+    flSearchInp.oninput = () => {
+      brandFlSearch = flSearchInp.value;
+      const pos = flSearchInp.selectionStart;
+      render();
+      const nextInp = document.getElementById('brand-fl-search');
+      if (nextInp) {
+        nextInp.focus();
+        if (typeof pos === 'number') nextInp.setSelectionRange(pos, pos);
+      }
+    };
+  }
+
+  const flSortSel = document.getElementById('brand-fl-sort');
+  if (flSortSel) flSortSel.onchange = () => { brandFlSort = flSortSel.value; render(); };
+
+  const btnToggleEdit = document.getElementById('btn-toggle-brand-edit');
+  if (btnToggleEdit) btnToggleEdit.onclick = () => { brandEditOpen = !brandEditOpen; render(); };
+
+  const btnLock = document.getElementById('btn-brand-lock');
+  if (btnLock) btnLock.onclick = () => {
+    if (selectedPeriod === 'ALL') return;
+    const nextLocked = !isBrandTargetLocked(selectedPeriod);
+    brandLocks[selectedPeriod] = nextLocked;
+    try { localStorage.setItem(BRAND_LOCK_KEY, JSON.stringify(brandLocks)); } catch (e) {}
+    render();
+    notify(nextLocked ? '🔒 Target By Brand dikunci' : '🔓 Target By Brand dibuka untuk diedit');
+  };
+
+  const btnReset = document.getElementById('btn-brand-reset');
+  if (btnReset) btnReset.onclick = () => {
+    if (selectedPeriod === 'ALL') return;
+    delete brandTargetsStore[selectedPeriod];
+    try { localStorage.setItem(BRAND_TG_KEY, JSON.stringify(brandTargetsStore)); } catch (e) {}
+    render();
+    notify('Target By Brand dikembalikan ke preset upload ✓');
+  };
+
+  document.querySelectorAll('[data-btg-type]').forEach(inp => {
+    inp.onfocus = () => {
+      if (inp.disabled) return;
+      const clean = String(inp.value || '').replace(/[^\d]/g, '');
+      inp.value = clean || '0';
+    };
+    inp.onchange = () => {
+      if (inp.disabled || selectedPeriod === 'ALL') return;
+      const type = inp.dataset.btgType;
+      const id = inp.dataset.btgId;
+      const key = inp.dataset.btgKey;
+      const val = Math.max(parseInt(String(inp.value || '').replace(/[^\d]/g, ''), 10) || 0, 0);
+
+      if (!brandTargetsStore[selectedPeriod]) brandTargetsStore[selectedPeriod] = { stores: {}, fl: {} };
+      if (type === 'store') {
+        const st = cfg.stores.find(x => x.id === id);
+        if (!brandTargetsStore[selectedPeriod].stores[id]) {
+          brandTargetsStore[selectedPeriod].stores[id] = st ? getStoreBrandTarget(st, selectedPeriod) : emptyBrandObj();
+        }
+        brandTargetsStore[selectedPeriod].stores[id][key] = val;
+      } else {
+        const fl = cfg.staff.find(x => x.id === id);
+        if (!brandTargetsStore[selectedPeriod].fl[id]) {
+          brandTargetsStore[selectedPeriod].fl[id] = fl ? getFlBrandTarget(fl, selectedPeriod) : emptyBrandObj();
+        }
+        brandTargetsStore[selectedPeriod].fl[id][key] = val;
+      }
+      try { localStorage.setItem(BRAND_TG_KEY, JSON.stringify(brandTargetsStore)); } catch (e) {}
+      render();
+      notify('Target By Brand tersimpan ✓');
+    };
+  });
+}
+
 function render() {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.t === tab));
   renderGStoreOptions();
   const el = document.getElementById('app');
   try {
-    if (tab === 'summary') el.innerHTML = renderSummary();
-    else if (tab === 'category') el.innerHTML = renderCategory();
-    else if (tab === 'dash') el.innerHTML = renderDash();
-    else if (tab === 'detail') el.innerHTML = renderDetail();
-    else if (tab === 'import') el.innerHTML = renderImport();
-    else if (tab === 'input') el.innerHTML = renderInput();
-    else if (tab === 'hourly') el.innerHTML = renderHourly();
-    else el.innerHTML = renderMaster();
+    let mainHtml = '';
+    if (tab === 'summary') mainHtml = renderSummary();
+    else if (tab === 'category') mainHtml = renderCategory();
+    else if (tab === 'bybrand') mainHtml = renderByBrand();
+    else if (tab === 'dash') mainHtml = renderDash();
+    else if (tab === 'detail') mainHtml = renderDetail();
+    else if (tab === 'import') mainHtml = renderImport();
+    else if (tab === 'input') mainHtml = renderInput();
+    else if (tab === 'hourly') mainHtml = renderHourly();
+    else mainHtml = renderMaster();
+
+    if (currentLayout === 'preview-pane' || currentLayout === 'details-pane') {
+      el.innerHTML = `<div class="split-shell"><div class="split-main">${mainHtml}</div>${buildSidePaneHtml(currentLayout)}</div>`;
+    } else {
+      el.innerHTML = mainHtml;
+    }
   } catch (err) {
     console.error('Render error:', err);
     el.innerHTML = `<div class="card">Terjadi kesalahan tampilan: ${esc(err.message)}</div>`;
@@ -2950,6 +4384,24 @@ function wireEvents() {
       render();
     };
   });
+  const btnLayoutMenu = document.getElementById('btn-layout-menu');
+  const layoutDropdown = document.getElementById('layout-dropdown');
+  if (btnLayoutMenu && layoutDropdown) {
+    btnLayoutMenu.onclick = (e) => {
+      e.stopPropagation();
+      layoutDropdown.classList.toggle('open');
+    };
+  }
+  document.querySelectorAll('[data-layout-opt]').forEach(optBtn => {
+    optBtn.onclick = (e) => {
+      e.stopPropagation();
+      const chosen = optBtn.dataset.layoutOpt;
+      if (layoutDropdown) layoutDropdown.classList.remove('open');
+      applyPageLayout(chosen, true);
+      notify('Tampilan halaman: ' + LAYOUT_LABELS[chosen]);
+    };
+  });
+
   const btnView = document.getElementById('btn-view');
   if (btnView) {
     applyViewMode(currentView);
@@ -2977,6 +4429,7 @@ function wireEvents() {
     if (p) p.onchange = () => { selectedPeriod = p.value; render(); };
   }
 
+  if (tab === 'bybrand') wireByBrand();
   if (tab === 'dash') {
     const p = document.getElementById('dash-period');
     if (p) p.onchange = () => { selectedPeriod = p.value; render(); };
@@ -3242,6 +4695,15 @@ document.querySelector('.tabs').addEventListener('click', e => {
   render();
 });
 
+document.addEventListener('click', (e) => {
+  const wrap = document.getElementById('layout-menu-wrap');
+  const dd = document.getElementById('layout-dropdown');
+  if (wrap && dd && !wrap.contains(e.target)) {
+    dd.classList.remove('open');
+  }
+});
+
+applyPageLayout(currentLayout, false);
 loadLocal();
 render();
 pullCloud(false);
@@ -3266,3 +4728,4 @@ document.addEventListener('visibilitychange', () => {
 </script>
 </body>
 </html>
+Processed and analyzed in code
