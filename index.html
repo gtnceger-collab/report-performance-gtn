@@ -367,6 +367,28 @@ details summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var
 .hdr h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; color: #fff; }
 .hdrsub { font-size: 12px; opacity: 0.88; margin-top: 2px; font-weight: 500; }
 .hdrr { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.date-override {
+  display: flex; align-items: center; gap: 4px;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.22);
+  border-radius: 999px;
+  padding: 4px 8px;
+  font-size: 11px; color: #fff;
+}
+.date-override input[type="number"] {
+  width: 32px; text-align: center; background: rgba(255,255,255,0.18);
+  border: 1px solid rgba(255,255,255,0.25); border-radius: 6px; color: #fff;
+  font-size: 11px; padding: 2px 0; -moz-appearance: textfield;
+}
+.date-override input[type="number"]::-webkit-outer-spin-button,
+.date-override input[type="number"]::-webkit-inner-spin-button { margin: 0; }
+.date-override button {
+  background: transparent; border: none; color: #fff; cursor: pointer;
+  font-size: 13px; line-height: 1; padding: 0 2px; opacity: 0.85;
+}
+.date-override button:hover { opacity: 1; }
+html[data-theme="mono"] .date-override { padding: 3px 7px; font-size: 10px; }
+html[data-theme="mono"] .date-override input[type="number"] { width: 26px; font-size: 10px; }
 .gstore {
   background: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.5);
@@ -1278,7 +1300,97 @@ html[data-theme="dark"] .brand-subtab.active {
   color: #ffffff;
 }
 
+
+.chart-desc-box {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text);
+}
+.chart-desc-title {
+  font-weight: 800;
+  font-size: 12.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.chart-insight-box {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-top: 14px;
+  font-size: 13px;
+}
+.chart-insight-box ul {
+  margin: 6px 0 0 18px;
+  padding: 0;
+}
+.chart-insight-box li {
+  margin-bottom: 4px;
+  line-height: 1.5;
+}
+.chart-grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+}
+.chart-panel {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+  min-width: 0;
+}
+.chart-panel-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--sub);
+  margin: 0 0 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+@media (max-width: 880px) {
+  .chart-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+#cloud-pill { cursor: pointer; transition: transform 0.15s, opacity 0.15s; }
+#cloud-pill:hover { transform: translateY(-1px); opacity: 0.92; }
+.cloud-modal-backdrop {
+  position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(4px); z-index: 9999;
+  display: none; align-items: center; justify-content: center; padding: 16px;
+}
+.cloud-modal-backdrop.open { display: flex; }
+.cloud-modal {
+  background: var(--card); color: var(--text); border: 1px solid var(--border);
+  border-radius: 18px; max-width: 560px; width: 100%; max-height: 90vh;
+  overflow-y: auto; padding: 20px; box-shadow: var(--shadow-md);
+}
+.cloud-modal h3 { margin: 0 0 8px; font-size: 16.5px; display: flex; justify-content: space-between; align-items: center; }
+.cloud-close {
+  background: var(--surface-soft); border: 1px solid var(--border); color: var(--text);
+  border-radius: 8px; padding: 4px 10px; cursor: pointer; font-weight: 700;
+}
+.cloud-info-box {
+  background: var(--surface-soft); border: 1px solid var(--border); border-radius: 12px;
+  padding: 12px; font-size: 12.5px; line-height: 1.55; margin: 10px 0;
+}
+
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 </head>
 <body>
 <div class="hdr">
@@ -1288,6 +1400,14 @@ html[data-theme="dark"] .brand-subtab.active {
       <div><h1>REPORT PERFORMANCE GTN v13</h1><div class="hdrsub">PT Global Teknologi Niaga &bull; Retail Store Performance</div></div>
     </div>
     <div class="hdrr">
+      <div class="date-override" id="date-override" title="Atur manual hari berjalan &amp; total hari di bulan ini untuk simulasi estimasi">
+        <span>Hari ke</span>
+        <input type="number" id="ov-elapsed" min="0" max="31">
+        <span>/</span>
+        <input type="number" id="ov-days" min="1" max="31">
+        <button type="button" id="ov-reset" title="Kembali otomatis ke tanggal device">↺</button>
+      </div>
+      <span class="livepill" id="cloud-pill" title="Status sinkronisasi online">📴 Lokal</span>
       <span class="livepill" id="mode-pill">Memuat...</span>
       <button type="button" class="view-btn" id="btn-view" title="Ganti tampilan Desktop / HP seperti Google Chrome">💻 Desktop</button>
       <button type="button" class="theme-btn" id="btn-theme" title="Ganti tema: Terang / Gelap / Monokrom">🌙 Gelap</button>
@@ -1372,6 +1492,7 @@ html[data-theme="dark"] .brand-subtab.active {
     <button type="button" class="tab" data-t="dash">Insentif</button>
     <button type="button" class="tab" data-t="detail">Detail &amp; Grafik</button>
     <button type="button" class="tab" data-t="bybrand">By Brand</button>
+    <button type="button" class="tab" data-t="chart">Chart</button>
     <button type="button" class="tab" data-t="import">Impor RAW</button>
     <button type="button" class="tab" data-t="master">Master Data</button>
     <button type="button" class="tab" data-t="hourly">Update 2 Jam</button>
@@ -1379,11 +1500,63 @@ html[data-theme="dark"] .brand-subtab.active {
   <div id="app">Memuat...</div>
 </div>
 <div class="toast" id="toast"></div>
+<div class="cloud-modal-backdrop" id="cloud-modal-backdrop">
+  <div class="cloud-modal" role="dialog" aria-modal="true" aria-labelledby="cloud-modal-title">
+    <h3><span id="cloud-modal-title">☁️ Sinkronisasi Online &amp; Real-Time</span><button type="button" class="cloud-close" id="cloud-modal-close">✕</button></h3>
+    <div class="sub" id="cloud-modal-status">Memeriksa koneksi…</div>
+    <div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(115px,1fr));margin:10px 0">
+      <div class="tile"><span>Toko</span><b id="cm-stores">0</b></div>
+      <div class="tile"><span>Tim / FL</span><b id="cm-staff">0</b></div>
+      <div class="tile"><span>Data Harian</span><b id="cm-sales">0</b></div>
+      <div class="tile"><span>Item RAW</span><b id="cm-raw">0</b></div>
+    </div>
+    <div class="cloud-info-box">
+      <b>Cara Kerja Real-Time Lintas Device:</b><br>
+      Setiap perangkat yang membuka link dashboard ini otomatis terhubung ke server sinkronisasi. Saat ada anggota tim yang mengunggah file <b>RAW POS</b> tambahan atau mengubah data, perangkat lain otomatis menerima pembaruan setiap <b>15 detik</b> (atau saat tab dibuka kembali).
+    </div>
+    <div style="margin:10px 0">
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);cursor:pointer">
+        <input type="checkbox" id="cm-autosync" style="width:auto"> Aktifkan Auto-Sync Real-Time (setiap 15 detik)
+      </label>
+    </div>
+    <div style="margin:10px 0">
+      <label for="cm-script-url">Endpoint Google Apps Script (Utama)</label>
+      <input type="url" id="cm-script-url" placeholder="https://script.google.com/macros/s/.../exec">
+    </div>
+    <div style="margin:10px 0">
+      <label for="cm-firebase-url">Endpoint Tambahan Opsional (Firebase Realtime DB .json untuk sync RAW penuh)</label>
+      <input type="url" id="cm-firebase-url" placeholder="https://nama-project-default-rtdb.asia-southeast1.firebasedatabase.app/gtn_v13.json">
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
+      <button type="button" class="btn" id="cm-btn-save-url">💾 Simpan Endpoint</button>
+      <button type="button" class="btn sec" id="cm-btn-pull">🔄 Tarik Data Sekarang</button>
+      <button type="button" class="btn sec" id="cm-btn-push">☁️ Kirim Semua Data ke Server</button>
+      <button type="button" class="btn sec" id="cm-btn-export-html">📥 Download HTML Snapshot Terbaru</button>
+    </div>
+  </div>
+</div>
 
 <script>
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx7XgsWjA6Ir0NOpEOINOQPDXraSlMebWJrPSIGSl8PAuiAt6_2sab1nyKDBskHh2Qz/exec';
+const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx7XgsWjA6Ir0NOpEOINOQPDXraSlMebWJrPSIGSl8PAuiAt6_2sab1nyKDBskHh2Qz/exec';
 const STORAGE_KEY = 'insentif_tim_v1';
-const isCloud = /^https:\/\/script\.google\.com\/macros\/s\//.test(SCRIPT_URL);
+const CLOUD_CFG_KEY = 'gtn_cloud_cfg_v1';
+function getCloudCfg() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || 'null') || {};
+    return {
+      scriptUrl: typeof saved.scriptUrl === 'string' && saved.scriptUrl.trim() ? saved.scriptUrl.trim() : DEFAULT_SCRIPT_URL,
+      firebaseUrl: typeof saved.firebaseUrl === 'string' ? saved.firebaseUrl.trim() : '',
+      autoSync: saved.autoSync !== false
+    };
+  } catch (e) {
+    return { scriptUrl: DEFAULT_SCRIPT_URL, firebaseUrl: '', autoSync: true };
+  }
+}
+function saveCloudCfg(next) {
+  try { localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(next)); } catch (e) {}
+}
+let SCRIPT_URL = getCloudCfg().scriptUrl;
+let isCloud = /^https:\/\/script\.google\.com\/macros\/s\//.test(SCRIPT_URL);
 
 // ===== Data MTD ter-embed (auto-generated dari upload DAILY_MONO_1.xlsx, sheet RAW DATA) =====
 // Berisi master toko/FL + transaksi harian (Okt-5 Des 2026) hasil proses otomatis setara fitur
@@ -1409,6 +1582,19 @@ function matchPeriod(dateOrYm, period) {
   if (!period || period === 'ALL') return true;
   return ym(dateOrYm) === period;
 }
+const DATE_OV_KEY = 'gtn_date_override_v1';
+let dateOverride = null; // { period, elapsed, days } — simulasi manual "hari berjalan" & "total hari"
+try { const _ov = JSON.parse(localStorage.getItem(DATE_OV_KEY) || 'null'); if (_ov && _ov.period) dateOverride = _ov; } catch (e) {}
+function setDateOverride(elapsed, days, period) {
+  const d = Math.max(1, Math.min(31, Math.round(+days) || 31));
+  const e = Math.max(0, Math.min(d, Math.round(+elapsed) || 0));
+  dateOverride = { period: period || selectedPeriod, elapsed: e, days: d };
+  try { localStorage.setItem(DATE_OV_KEY, JSON.stringify(dateOverride)); } catch (err) {}
+}
+function clearDateOverride() {
+  dateOverride = null;
+  try { localStorage.removeItem(DATE_OV_KEY); } catch (err) {}
+}
 function periodProgress(period) {
   if (period === 'ALL') {
     const months = getActiveMonthList();
@@ -1421,8 +1607,14 @@ function periodProgress(period) {
     return { days: totalDays || 61, elapsed: totalElapsed, left: Math.max((totalDays || 61) - totalElapsed, 0) };
   }
   const [y, m] = String(period).split('-').map(Number);
-  const days = new Date(y, m, 0).getDate();
+  const calDays = new Date(y, m, 0).getDate();
   const cur = localYM();
+  if (dateOverride && dateOverride.period === period) {
+    const days = dateOverride.days || calDays;
+    const elapsed = Math.min(dateOverride.elapsed, days);
+    return { days, elapsed, left: Math.max(days - elapsed, 0) };
+  }
+  const days = calDays;
   const elapsed = period < cur ? days : period === cur ? Math.min(new Date().getDate(), days) : 0;
   return { days, elapsed, left: days - elapsed };
 }
@@ -1732,59 +1924,135 @@ function saveLocal() {
 
 let isSyncing = false;
 let isPushing = false;
+let lastSyncAt = '';
+
+function mergeCloudSnapshot(data) {
+  if (!data || typeof data !== 'object') return false;
+  let changed = false;
+  if (data.cfg && Array.isArray(data.cfg.stores) && data.cfg.stores.length) {
+    const norm = normalizeData(data.cfg, Array.isArray(data.sales) ? data.sales : sales);
+    if (JSON.stringify(cfg) !== JSON.stringify(norm.cfg) || JSON.stringify(sales) !== JSON.stringify(norm.sales)) {
+      cfg = norm.cfg;
+      sales = norm.sales;
+      saveLocal();
+      changed = true;
+    }
+  }
+  if (Array.isArray(data.rawAgg) && data.rawAgg.length) {
+    if (JSON.stringify(rawAgg) !== JSON.stringify(data.rawAgg)) {
+      rawAgg = data.rawAgg;
+      try { localStorage.setItem(RAW_KEY, JSON.stringify(rawAgg)); } catch (e) {}
+      changed = true;
+    }
+  }
+  if (data.catMap && typeof data.catMap === 'object') {
+    if (JSON.stringify(catMap) !== JSON.stringify(data.catMap)) {
+      catMap = data.catMap;
+      try { localStorage.setItem(MAP_KEY, JSON.stringify(catMap)); } catch (e) {}
+      changed = true;
+    }
+  }
+  return changed;
+}
+
 async function pullCloud(showToast = false, silent = false) {
-  if (!isCloud) {
+  const cCfg = getCloudCfg();
+  SCRIPT_URL = cCfg.scriptUrl;
+  isCloud = /^https:\/\/script\.google\.com\/macros\/s\//.test(SCRIPT_URL);
+  const hasFb = /^https:\/\/.+\.json(\?.*)?$/i.test(cCfg.firebaseUrl || '');
+  if (!isCloud && !hasFb) {
     setStatus('Mode Lokal (HP/Browser Ini)');
+    if (typeof setSyncPill === 'function') setSyncPill('off', 'Lokal');
     return;
   }
   if (isSyncing || isPushing) return;
   isSyncing = true;
-  if (!silent) setStatus('Menyinkronkan...');
+  if (!silent) {
+    setStatus('Menyinkronkan...');
+    if (typeof setSyncPill === 'function') setSyncPill('busy', 'Menyinkronkan…');
+  }
+  let anyOk = false;
+  let anyChanged = false;
   try {
-    const res = await fetch(SCRIPT_URL, { cache: 'no-store' });
-    const data = await res.json();
-    if (data && data.cfg) {
-      const norm = normalizeData(data.cfg, data.sales);
-      const changed = JSON.stringify(cfg) !== JSON.stringify(norm.cfg) || JSON.stringify(sales) !== JSON.stringify(norm.sales);
-      cfg = norm.cfg;
-      sales = norm.sales;
-      saveLocal();
-      setStatus('Live Sync · ' + nowTime());
-      if (changed || !silent) {
-        render();
-        if (silent && changed) notify('🔄 Data baru dari tim diperbarui');
+    if (hasFb) {
+      const fbRes = await fetch(cCfg.firebaseUrl, { cache: 'no-store' });
+      if (fbRes.ok) {
+        const fbData = await fbRes.json();
+        anyOk = true;
+        if (mergeCloudSnapshot(fbData)) anyChanged = true;
       }
-      if (showToast) notify('Data terbaru dimuat');
-    } else {
-      setStatus('Live Sync · ' + nowTime());
+    }
+    if (isCloud) {
+      const res = await fetch(SCRIPT_URL, { cache: 'no-store' });
+      const data = await res.json();
+      anyOk = true;
+      if (mergeCloudSnapshot(data)) anyChanged = true;
+    }
+    if (anyOk) {
+      lastSyncAt = nowTime();
+      setStatus('Live Sync · ' + lastSyncAt);
+      if (typeof setSyncPill === 'function') setSyncPill('on', 'Online · Live');
+      if (anyChanged || !silent) {
+        render();
+        if (silent && anyChanged) notify('🔄 Data baru dari tim diperbarui');
+      }
+      if (showToast) notify(anyChanged ? 'Data terbaru tim dimuat ☁️' : 'Data sudah paling baru ☁️');
     }
   } catch (e) {
-    console.error(e);
     if (!silent) {
       setStatus('Offline / Pakai Cache Lokal');
-      if (showToast) notify('Gagal sinkron, pakai data lokal');
+      if (typeof setSyncPill === 'function') setSyncPill('off', 'Offline (Lokal)');
+      if (showToast) notify('Gagal sinkron ke server, memakai cache lokal');
     }
   } finally {
     isSyncing = false;
   }
 }
 
+async function pushFirebaseSnapshot() {
+  const cCfg = getCloudCfg();
+  const fbUrl = cCfg.firebaseUrl || '';
+  if (!/^https:\/\/.+\.json(\?.*)?$/i.test(fbUrl)) return false;
+  try {
+    const res = await fetch(fbUrl, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ cfg, sales, rawAgg, catMap, updatedAt: Date.now() })
+    });
+    return res.ok;
+  } catch (e) {
+    console.error(e);
+    return false;
+  }
+}
+
 async function pushCloud(payload) {
   saveLocal();
-  if (!isCloud) return;
+  const cCfg = getCloudCfg();
+  SCRIPT_URL = cCfg.scriptUrl;
+  isCloud = /^https:\/\/script\.google\.com\/macros\/s\//.test(SCRIPT_URL);
+  const hasFb = /^https:\/\/.+\.json(\?.*)?$/i.test(cCfg.firebaseUrl || '');
+  if (!isCloud && !hasFb) return;
   isPushing = true;
   setStatus('Menyimpan ke Tim...');
+  if (typeof setSyncPill === 'function') setSyncPill('busy', 'Mengirim…');
   try {
-    await fetch(SCRIPT_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload)
-    });
-    setStatus('Live Sync · ' + nowTime());
+    if (isCloud) {
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+    }
+    if (hasFb) await pushFirebaseSnapshot();
+    lastSyncAt = nowTime();
+    setStatus('Live Sync · ' + lastSyncAt);
+    if (typeof setSyncPill === 'function') setSyncPill('on', 'Tersimpan Online');
   } catch (e) {
     console.error(e);
     setStatus('Tersimpan Lokal (Pending)');
+    if (typeof setSyncPill === 'function') setSyncPill('off', 'Pending Lokal');
   } finally {
     isPushing = false;
   }
@@ -3074,7 +3342,9 @@ async function impSave() {
   await pushCloud({ action: 'saveCfg', cfg });
   for (let i = 0; i < gone.length; i += 5) await Promise.all(gone.slice(i, i + 5).map(g => pushCloud({ action: 'deleteSale', date: g.date, staffId: g.staffId })));
   for (let i = 0; i < recs.length; i += 5) await Promise.all(recs.slice(i, i + 5).map(rec => pushCloud({ action: 'upsertSale', rec })));
-  imp = null; render(); notify('Selesai: ' + recs.length + ' data harian tersimpan');
+  await pushCloud({ action: 'saveRaw', rawAgg, catMap, updatedAt: Date.now() });
+  imp = null; render(); notify('Selesai: ' + recs.length + ' data harian tersimpan & disinkronkan online ☁️');
+  pushSharedDb();
 }
 
 function renderImport() {
@@ -3117,7 +3387,7 @@ function wireImport() {
   if (g('im-div')) g('im-div').onchange = e => { impDiv = +e.target.value || 1.11; try { localStorage.setItem(DIV_KEY, impDiv); } catch (x) {} render(); };
   if (g('im-replace')) g('im-replace').onchange = e => { impReplace = e.target.checked; render(); };
   if (g('im-create')) g('im-create').onchange = e => { impCreate = e.target.checked; render(); };
-  document.querySelectorAll('[data-cat]').forEach(sel => { sel.onchange = () => { catMap[sel.dataset.cat] = sel.value; try { localStorage.setItem(MAP_KEY, JSON.stringify(catMap)); } catch (x) {} render(); }; });
+  document.querySelectorAll('[data-cat]').forEach(sel => { sel.onchange = () => { catMap[sel.dataset.cat] = sel.value; try { localStorage.setItem(MAP_KEY, JSON.stringify(catMap)); } catch (x) {} render(); pushSharedDb(); }; });
   if (g('im-save')) g('im-save').onclick = () => { g('im-save').disabled = true; impSave(); };
 }
 
@@ -4453,6 +4723,1123 @@ function wireByBrand() {
   });
 }
 
+let chartSubMenu = 'actual_vs_target';
+let chartInst = null;
+let chartInst2 = null;
+
+const CHART_TABS = [
+  { key: 'actual_vs_target', label: 'Actual vs Target', icon: '🎯' },
+  { key: 'month_to_month', label: 'Month to Month', icon: '📆' },
+  { key: 'daily_trend', label: 'Tren Harian', icon: '📈' },
+  { key: 'fl', label: 'Per FL', icon: '👤' },
+  { key: 'store', label: 'Per Toko', icon: '🏪' },
+  { key: 'category_mix', label: 'Komposisi Kategori', icon: '🥧' },
+  { key: 'vas', label: 'VAS', icon: '✨' },
+  { key: 'device_store', label: 'Device Semua Toko', icon: '📱' },
+  { key: 'by_brand', label: 'By Brand', icon: '🏷️' },
+  { key: 'store_by_brand', label: 'Toko x Brand', icon: '🧩' },
+];
+
+function chartThemeColors() {
+  const cs = getComputedStyle(document.documentElement);
+  return {
+    text: (cs.getPropertyValue('--text') || '#111827').trim(),
+    sub: (cs.getPropertyValue('--sub') || '#6b7280').trim(),
+    border: (cs.getPropertyValue('--border') || '#e5e7eb').trim(),
+    accent: (cs.getPropertyValue('--accent') || '#1d4ed8').trim(),
+    good: (cs.getPropertyValue('--good') || '#059669').trim(),
+    bad: (cs.getPropertyValue('--bad') || '#dc2626').trim(),
+    warn: (cs.getPropertyValue('--warn') || '#d97706').trim(),
+  };
+}
+
+function fmtMoneyTick(v) { return fmtM(v); }
+
+function baseChartOpts(stacked) {
+  const tc = chartThemeColors();
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'bottom', labels: { boxWidth: 11, font: { size: 10.5 }, color: tc.text } },
+      tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: Rp ${fmt(ctx.parsed.y)}` } }
+    },
+    scales: {
+      x: { stacked: !!stacked, ticks: { font: { size: 10 }, color: tc.sub }, grid: { color: tc.border } },
+      y: { stacked: !!stacked, ticks: { font: { size: 10 }, color: tc.sub, callback: fmtMoneyTick }, grid: { color: tc.border } }
+    }
+  };
+}
+
+function doughnutChartOpts(isCurrency = true) {
+  const tc = chartThemeColors();
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    cutout: '58%',
+    plugins: {
+      legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10.5 }, color: tc.text } },
+      tooltip: {
+        callbacks: {
+          label: ctx => {
+            const arr = ctx.dataset.data || [];
+            const tot = arr.reduce((a, b) => a + (+b || 0), 0);
+            const val = +ctx.parsed || 0;
+            const share = tot ? ((val / tot) * 100).toFixed(1) : '0.0';
+            return isCurrency ? `${ctx.label}: Rp ${fmt(val)} (${share}%)` : `${ctx.label}: ${fmt(val)} (${share}%)`;
+          }
+        }
+      }
+    }
+  };
+}
+
+const CHART_PALETTE = ['#1d4ed8', '#f59e0b', '#16a34a', '#dc2626', '#7c3aed', '#0891b2', '#db2777', '#65a30d', '#ea580c', '#4338ca', '#059669'];
+
+function chartBadge(ach) {
+  if (ach >= 1) return '<span class="badge good">TERCAPAI</span>';
+  if (ach >= 0.8) return '<span class="badge warn">ELIGIBLE / DEKAT</span>';
+  return '<span class="badge bad">DI BAWAH 80%</span>';
+}
+
+function getChartBundle(kind) {
+  const period = selectedPeriod;
+  const storesAll = cfg.stores || [];
+  const storesF = gStoreSel ? storesAll.filter(s => s.id === gStoreSel) : storesAll;
+  const activeStoreNames = new Set(storesF.map(s => s.name));
+  const pr = periodProgress(period);
+  const live = pr.elapsed > 0 && pr.left > 0;
+  const tc = chartThemeColors();
+  const scopeLabel = gStoreSel ? ((storesF[0] && storesF[0].name) || 'Toko Terpilih') : 'Semua Toko GTN';
+
+  if (!storesAll.length) {
+    return {
+      title: 'Data Toko Kosong',
+      desc: 'Belum ada data toko yang tersedia untuk divisualisasikan.',
+      kpis: [],
+      insights: ['Silakan tambahkan data toko pada menu Master Data atau impor data penjualan terlebih dahulu.'],
+      tableHtml: '<div class="muted">Belum ada data.</div>',
+      conf1: null,
+      conf2: null,
+      panel1Title: 'Grafik Utama',
+      panel2Title: ''
+    };
+  }
+
+  if (kind === 'actual_vs_target') {
+    const rows = storesF.map(s => {
+      const sc = storeScore(s, period);
+      const es = live ? storeScore(s, period, pr.days / pr.elapsed) : sc;
+      return {
+        name: s.name,
+        target: sc.targetTotal,
+        actual: sc.actualTotal,
+        est: es.actualTotal,
+        gap: sc.targetTotal - sc.actualTotal,
+        ach: sc.targetTotal ? sc.actualTotal / sc.targetTotal : 0,
+        score: sc.score,
+        eligible: sc.eligible
+      };
+    });
+    const totTarget = rows.reduce((a, r) => a + r.target, 0);
+    const totActual = rows.reduce((a, r) => a + r.actual, 0);
+    const totEst = rows.reduce((a, r) => a + r.est, 0);
+    const totGap = totTarget - totActual;
+    const totAch = totTarget ? totActual / totTarget : 0;
+    const sorted = [...rows].sort((a, b) => b.ach - a.ach);
+    const best = sorted[0];
+    const worst = sorted[sorted.length - 1];
+    const eligibleCount = rows.filter(r => r.eligible).length;
+
+    const conf1 = {
+      type: 'bar',
+      data: {
+        labels: rows.map(r => r.name),
+        datasets: [
+          { label: 'Target', data: rows.map(r => r.target), backgroundColor: '#cbd5e1', borderRadius: 4 },
+          { label: 'Actual MTD', data: rows.map(r => r.actual), backgroundColor: '#1d4ed8', borderRadius: 4 },
+          { label: 'Estimasi Akhir', data: rows.map(r => r.est), backgroundColor: '#10b981', borderRadius: 4 }
+        ]
+      },
+      options: baseChartOpts(false)
+    };
+    const conf2 = {
+      type: 'bar',
+      data: {
+        labels: sorted.map(r => r.name),
+        datasets: [{
+          label: 'Achievement (%)',
+          data: sorted.map(r => +(r.ach * 100).toFixed(1)),
+          backgroundColor: sorted.map(r => r.ach >= 1 ? '#059669' : r.ach >= 0.8 ? '#f59e0b' : '#dc2626'),
+          borderRadius: 4
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: ctx => `Achievement: ${ctx.parsed.x}%` } }
+        },
+        scales: {
+          x: { ticks: { font: { size: 10 }, color: tc.sub, callback: v => v + '%' }, grid: { color: tc.border } },
+          y: { ticks: { font: { size: 10 }, color: tc.sub }, grid: { color: tc.border } }
+        }
+      }
+    };
+
+    const insights = [
+      `Total pencapaian ${esc(scopeLabel)} mencapai <b>Rp ${fmt(totActual)}</b> dari target <b>Rp ${fmt(totTarget)}</b> (<b>${pct(totAch)}</b>), dengan selisih <b class="${totGap <= 0 ? 'good' : 'bad'}">${totGap <= 0 ? '+' : '−'}Rp ${fmt(Math.abs(totGap))}</b>.`,
+      best ? `Performa tertinggi berdasarkan persentase target adalah <b>${esc(best.name)}</b> sebesar <b>${pct(best.ach)}</b> (Rp ${fmt(best.actual)}).` : '',
+      worst && rows.length > 1 ? `Toko yang paling membutuhkan dorongan adalah <b>${esc(worst.name)}</b> (${pct(worst.ach)}, kekurangan Rp ${fmt(Math.max(0, worst.gap))}).` : '',
+      `Sebanyak <b>${eligibleCount} dari ${rows.length}</b> toko berstatus Eligible (skor bobot ≥ 80%), dengan proyeksi akhir bulan <b>Rp ${fmt(totEst)}</b> (${pct(totTarget ? totEst / totTarget : 0)}).`
+    ].filter(Boolean);
+
+    const tableHtml = `<div class="scrollx"><table>
+      <tr><th>Toko</th><th>Target</th><th>Actual MTD</th><th>Gap</th><th>Ach%</th><th>Skor Bobot</th><th>Est. Akhir</th><th>Kontribusi</th><th>Status</th></tr>
+      ${rows.map(r => `<tr>
+        <td><b>${esc(r.name)}</b></td>
+        <td>Rp ${fmt(r.target)}</td>
+        <td><b>Rp ${fmt(r.actual)}</b></td>
+        <td class="${r.gap <= 0 ? 'good' : 'bad'}">${r.gap <= 0 ? '+' : '−'}Rp ${fmt(Math.abs(r.gap))}</td>
+        <td><b>${pct(r.ach)}</b></td>
+        <td>${pct(r.score)}</td>
+        <td>Rp ${fmt(r.est)}</td>
+        <td>${totActual ? pct(r.actual / totActual) : '0%'}</td>
+        <td>${chartBadge(r.score)}</td>
+      </tr>`).join('')}
+      <tr style="font-weight:800;background:var(--surface-soft)">
+        <td>Total (${rows.length} Toko)</td>
+        <td>Rp ${fmt(totTarget)}</td>
+        <td>Rp ${fmt(totActual)}</td>
+        <td class="${totGap <= 0 ? 'good' : 'bad'}">${totGap <= 0 ? '+' : '−'}Rp ${fmt(Math.abs(totGap))}</td>
+        <td>${pct(totAch)}</td>
+        <td>—</td>
+        <td>Rp ${fmt(totEst)}</td>
+        <td>100%</td>
+        <td>${chartBadge(totAch)}</td>
+      </tr>
+    </table></div>`;
+
+    return {
+      title: `Actual vs Target (${scopeLabel})`,
+      desc: 'Membandingkan nilai penjualan aktual MTD terhadap target total toko dan proyeksi estimasi akhir bulan. Grafik kiri menunjukkan nilai nominal Rupiah (Target vs Actual vs Estimasi), sedangkan grafik kanan mengurutkan peringkat pencapaian (%) setiap toko.',
+      panel1Title: 'Perbandingan Nominal Target, Actual & Estimasi',
+      panel2Title: 'Peringkat Achievement (%) per Toko',
+      kpis: [
+        { label: 'Total Target', val: `Rp ${fmt(totTarget)}` },
+        { label: 'Actual MTD', val: `Rp ${fmt(totActual)}` },
+        { label: 'Achievement', val: pct(totAch), cls: totAch >= 1 ? 'good' : totAch >= 0.8 ? '' : 'bad' },
+        { label: 'Gap Target', val: `${totGap <= 0 ? '+' : '−'}Rp ${fmt(Math.abs(totGap))}`, cls: totGap <= 0 ? 'good' : 'bad' },
+        { label: 'Proyeksi Akhir', val: `Rp ${fmt(totEst)}` }
+      ],
+      insights,
+      tableHtml,
+      conf1,
+      conf2
+    };
+  }
+
+  if (kind === 'month_to_month') {
+    const monthsSet = new Set(getActiveMonthList());
+    rawAgg.forEach(r => { if (r.d) monthsSet.add(ym(r.d)); });
+    const monthsSorted = Array.from(monthsSet).filter(Boolean).sort();
+    const rows = monthsSorted.map((mp, idx) => {
+      const mRows = rawAgg.filter(r => matchPeriod(r.d, mp) && (!gStoreSel || activeStoreNames.has(r.sn)));
+      const val = mRows.reduce((s, r) => s + (+r.v || 0), 0);
+      const qty = mRows.reduce((s, r) => s + (+r.q || 0), 0);
+      const trxDays = new Set(mRows.map(r => r.d).filter(Boolean)).size;
+      const target = storesF.reduce((s, st) => {
+        const t = getStoreTarget(st, mp);
+        return s + t.targetDevice + t.targetAcc + t.targetVas;
+      }, 0);
+      return { mp, label: formatPeriodLabel(mp), val, qty, trxDays, target, ach: target ? val / target : 0, idx };
+    });
+    rows.forEach((r, i) => {
+      const prev = i > 0 ? rows[i - 1].val : 0;
+      r.momDelta = i > 0 ? r.val - prev : 0;
+      r.momPct = i > 0 && prev > 0 ? (r.val - prev) / prev : null;
+    });
+    const totVal = rows.reduce((a, r) => a + r.val, 0);
+    const totQty = rows.reduce((a, r) => a + r.qty, 0);
+    const avgMonth = rows.length ? totVal / rows.length : 0;
+    const peak = [...rows].sort((a, b) => b.val - a.val)[0];
+    const last = rows[rows.length - 1];
+
+    const conf1 = {
+      type: 'line',
+      data: {
+        labels: rows.map(r => r.label),
+        datasets: [
+          { label: `Actual (${scopeLabel})`, data: rows.map(r => r.val), borderColor: '#1d4ed8', backgroundColor: 'rgba(29,78,216,0.16)', fill: true, tension: 0.3, pointRadius: 4 },
+          { label: 'Target Bulanan', data: rows.map(r => r.target), borderColor: '#f59e0b', borderDash: [6, 4], backgroundColor: 'transparent', tension: 0.2, pointRadius: 3 }
+        ]
+      },
+      options: baseChartOpts(false)
+    };
+    const conf2 = {
+      type: 'bar',
+      data: {
+        labels: rows.map(r => r.label),
+        datasets: [{
+          label: 'Total Unit (QTY)',
+          data: rows.map(r => r.qty),
+          backgroundColor: '#0891b2',
+          borderRadius: 4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => `QTY: ${fmt(ctx.parsed.y)} unit` } } },
+        scales: {
+          x: { ticks: { font: { size: 10 }, color: tc.sub }, grid: { color: tc.border } },
+          y: { ticks: { font: { size: 10 }, color: tc.sub }, grid: { color: tc.border } }
+        }
+      }
+    };
+
+    const insights = [
+      `Total omzet lintas <b>${rows.length} bulan</b> untuk ${esc(scopeLabel)} sebesar <b>Rp ${fmt(totVal)}</b> (<b>${fmt(totQty)}</b> unit terjual), dengan rata-rata <b>Rp ${fmt(avgMonth)}/bulan</b>.`,
+      peak ? `Bulan dengan performa tertinggi adalah <b>${esc(peak.label)}</b> dengan penjualan <b>Rp ${fmt(peak.val)}</b> (${fmt(peak.qty)} unit).` : '',
+      last && last.momPct !== null ? `Perubahan bulan terakhir (${esc(last.label)}) dibanding bulan sebelumnya adalah <b class="${last.momDelta >= 0 ? 'good' : 'bad'}">${last.momDelta >= 0 ? '+' : '−'}Rp ${fmt(Math.abs(last.momDelta))} (${(last.momPct * 100).toFixed(1)}%)</b>.` : ''
+    ].filter(Boolean);
+
+    const tableHtml = `<div class="scrollx"><table>
+      <tr><th>Bulan</th><th>Target</th><th>Actual</th><th>Ach%</th><th>Unit (QTY)</th><th>Hari Aktif</th><th>Rata-rata/Hari</th><th>Selisih MoM</th><th>Growth MoM</th></tr>
+      ${rows.map(r => `<tr>
+        <td><b>${esc(r.label)}</b></td>
+        <td>Rp ${fmt(r.target)}</td>
+        <td><b>Rp ${fmt(r.val)}</b></td>
+        <td>${r.target ? pct(r.ach) : '—'}</td>
+        <td>${fmt(r.qty)}</td>
+        <td>${r.trxDays} hari</td>
+        <td>Rp ${fmt(r.trxDays ? r.val / r.trxDays : 0)}</td>
+        <td class="${r.momDelta >= 0 ? 'good' : 'bad'}">${r.idx === 0 ? '—' : `${r.momDelta >= 0 ? '+' : '−'}Rp ${fmt(Math.abs(r.momDelta))}`}</td>
+        <td class="${(r.momPct || 0) >= 0 ? 'good' : 'bad'}">${r.momPct === null ? '—' : `${r.momPct >= 0 ? '+' : ''}${(r.momPct * 100).toFixed(1)}%`}</td>
+      </tr>`).join('')}
+      <tr style="font-weight:800;background:var(--surface-soft)">
+        <td>Total / Rata-rata</td>
+        <td>Rp ${fmt(rows.reduce((a, r) => a + r.target, 0))}</td>
+        <td>Rp ${fmt(totVal)}</td>
+        <td>—</td>
+        <td>${fmt(totQty)}</td>
+        <td>—</td>
+        <td>Rp ${fmt(avgMonth)} / bln</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+    </table></div>`;
+
+    return {
+      title: `Tren Month to Month (${scopeLabel})`,
+      desc: 'Melacak pergerakan omzet dan volume unit terjual dari bulan ke bulan dibanding garis target bulanan. Berguna untuk melihat tren pertumbuhan, konsistensi penjualan, dan lonjakan musiman.',
+      panel1Title: 'Tren Omzet Bulanan vs Target',
+      panel2Title: 'Volume Unit Terjual (QTY) per Bulan',
+      kpis: [
+        { label: 'Total Omzet', val: `Rp ${fmt(totVal)}` },
+        { label: 'Rata-rata / Bulan', val: `Rp ${fmt(avgMonth)}` },
+        { label: 'Total Unit', val: `${fmt(totQty)} unit` },
+        { label: 'Bulan Tertinggi', val: peak ? peak.label : '—' }
+      ],
+      insights,
+      tableHtml,
+      conf1,
+      conf2
+    };
+  }
+
+  if (kind === 'daily_trend') {
+    const mRows = rawAgg.filter(r => matchPeriod(r.d, period) && (!gStoreSel || activeStoreNames.has(r.sn)));
+    const byDate = {};
+    mRows.forEach(r => {
+      if (!r.d) return;
+      if (!byDate[r.d]) byDate[r.d] = { d: r.d, val: 0, qty: 0, trx: 0 };
+      byDate[r.d].val += +r.v || 0;
+      byDate[r.d].qty += +r.q || 0;
+      byDate[r.d].trx += 1;
+    });
+    const dates = Object.keys(byDate).sort();
+    const totTarget = storesF.reduce((s, st) => {
+      const t = getStoreTarget(st, period);
+      return s + t.targetDevice + t.targetAcc + t.targetVas;
+    }, 0);
+    const dailyTarget = pr.days ? totTarget / pr.days : 0;
+    let cum = 0;
+    const rows = dates.map((d, idx) => {
+      cum += byDate[d].val;
+      const paceTarget = dailyTarget * (idx + 1);
+      return { ...byDate[d], cum, paceTarget, vsDaily: byDate[d].val - dailyTarget };
+    });
+    const totVal = rows.reduce((a, r) => a + r.val, 0);
+    const totQty = rows.reduce((a, r) => a + r.qty, 0);
+    const avgDaily = rows.length ? totVal / rows.length : 0;
+    const peak = [...rows].sort((a, b) => b.val - a.val)[0];
+    const aboveTargetDays = rows.filter(r => r.val >= dailyTarget).length;
+
+    const conf1 = {
+      type: 'bar',
+      data: {
+        labels: rows.map(r => r.d.slice(5)),
+        datasets: [
+          { label: 'Omzet Harian', data: rows.map(r => r.val), backgroundColor: rows.map(r => r.val >= dailyTarget ? '#10b981' : '#3b82f6'), borderRadius: 3 },
+          { label: 'Target Harian', data: rows.map(() => dailyTarget), type: 'line', borderColor: '#dc2626', borderDash: [5, 4], pointRadius: 0, borderWidth: 2 }
+        ]
+      },
+      options: baseChartOpts(false)
+    };
+    const conf2 = {
+      type: 'line',
+      data: {
+        labels: rows.map(r => r.d.slice(5)),
+        datasets: [
+          { label: 'Kumulatif Actual', data: rows.map(r => r.cum), borderColor: '#1d4ed8', backgroundColor: 'rgba(29,78,216,0.12)', fill: true, tension: 0.25, pointRadius: 2 },
+          { label: 'Target Ideal (Pace)', data: rows.map(r => r.paceTarget), borderColor: '#f59e0b', borderDash: [5, 4], pointRadius: 0 }
+        ]
+      },
+      options: baseChartOpts(false)
+    };
+
+    const insights = [
+      `Tercatat <b>${rows.length} hari transaksi</b> pada periode ${esc(formatPeriodLabel(period))} dengan rata-rata <b>Rp ${fmt(avgDaily)}/hari</b> (kebutuhan target harian: <b>Rp ${fmt(dailyTarget)}</b>).`,
+      peak ? `Penjualan harian tertinggi terjadi pada tanggal <b>${esc(peak.d)}</b> sebesar <b>Rp ${fmt(peak.val)}</b> (${fmt(peak.qty)} unit).` : 'Belum ada data transaksi harian pada periode ini.',
+      rows.length ? `Sebanyak <b>${aboveTargetDays} dari ${rows.length} hari</b> (${pct(aboveTargetDays / rows.length)}) berhasil melampaui target harian.` : ''
+    ].filter(Boolean);
+
+    const tableHtml = rows.length ? `<div class="scrollx"><table>
+      <tr><th>Tanggal</th><th>Omzet Harian</th><th>Target/Hari</th><th>Selisih Harian</th><th>Unit (QTY)</th><th>Akumulasi MTD</th><th>Status Hari</th></tr>
+      ${rows.map(r => `<tr>
+        <td><b>${esc(r.d)}</b></td>
+        <td><b>Rp ${fmt(r.val)}</b></td>
+        <td>Rp ${fmt(dailyTarget)}</td>
+        <td class="${r.vsDaily >= 0 ? 'good' : 'bad'}">${r.vsDaily >= 0 ? '+' : '−'}Rp ${fmt(Math.abs(r.vsDaily))}</td>
+        <td>${fmt(r.qty)}</td>
+        <td>Rp ${fmt(r.cum)}</td>
+        <td>${r.val >= dailyTarget ? '<span class="badge good">DI ATAS TARGET</span>' : '<span class="badge warn">DI BAWAH TARGET</span>'}</td>
+      </tr>`).join('')}
+      <tr style="font-weight:800;background:var(--surface-soft)">
+        <td>Total (${rows.length} Hari)</td>
+        <td>Rp ${fmt(totVal)}</td>
+        <td>Rp ${fmt(dailyTarget * rows.length)}</td>
+        <td>—</td>
+        <td>${fmt(totQty)}</td>
+        <td>Rp ${fmt(totVal)}</td>
+        <td>—</td>
+      </tr>
+    </table></div>` : '<div class="muted">Belum ada transaksi harian pada periode & filter toko ini.</div>';
+
+    return {
+      title: `Tren Harian & Kumulatif (${scopeLabel})`,
+      desc: 'Menampilkan fluktuasi penjualan harian (batang hijau = melampaui target harian, biru = di bawah target harian) beserta kurva akumulasi MTD vs garis pace target ideal.',
+      panel1Title: 'Penjualan Harian vs Target Harian',
+      panel2Title: 'Kurva Kumulatif MTD vs Pace Target',
+      kpis: [
+        { label: 'Hari Aktif', val: `${rows.length} hari` },
+        { label: 'Rata-rata / Hari', val: `Rp ${fmt(avgDaily)}` },
+        { label: 'Target / Hari', val: `Rp ${fmt(dailyTarget)}` },
+        { label: 'Hari Capai Target', val: `${aboveTargetDays} / ${rows.length}` },
+        { label: 'Puncak Harian', val: peak ? `Rp ${fmt(peak.val)}` : '—' }
+      ],
+      insights,
+      tableHtml,
+      conf1,
+      conf2
+    };
+  }
+
+  if (kind === 'fl') {
+    const staffF = (cfg.staff || []).filter(x => x.role === 'FL' && (!gStoreSel || x.storeId === gStoreSel));
+    const rows = staffF.map(f => {
+      const store = storesAll.find(s => s.id === f.storeId) || {};
+      const flCount = (cfg.staff || []).filter(x => x.storeId === f.storeId && x.role === 'FL').length || 1;
+      const sc = storeScore(store, period);
+      const target = sc.targetTotal / flCount;
+      const a = staffAgg(f.id, period);
+      const ach = target ? a.total / target : 0;
+      const gap = target - a.total;
+      const est = live && pr.elapsed ? (a.total / pr.elapsed) * pr.days : a.total;
+      return {
+        name: f.name,
+        storeName: store.name || '-',
+        target,
+        device: a.device,
+        acc: a.acc,
+        vas: a.vas,
+        total: a.total,
+        gap,
+        ach,
+        est,
+        attach: a.device ? a.acc / a.device : 0
+      };
+    }).sort((a, b) => b.total - a.total);
+
+    const chartRows = rows.slice(0, 25);
+    const totSales = rows.reduce((a, r) => a + r.total, 0);
+    const totTarget = rows.reduce((a, r) => a + r.target, 0);
+    const avgFl = rows.length ? totSales / rows.length : 0;
+    const topFl = rows[0];
+    const above80 = rows.filter(r => r.ach >= 0.8).length;
+
+    const conf1 = {
+      type: 'bar',
+      data: {
+        labels: chartRows.map(r => r.name),
+        datasets: [
+          { label: 'Actual MTD', data: chartRows.map(r => r.total), backgroundColor: chartRows.map(r => r.ach >= 1 ? '#059669' : r.ach >= 0.8 ? '#1d4ed8' : '#f59e0b'), borderRadius: 4 },
+          { label: 'Target Individu', data: chartRows.map(r => r.target), backgroundColor: '#cbd5e1', borderRadius: 4 }
+        ]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom', labels: { boxWidth: 11, font: { size: 10.5 }, color: tc.text } },
+          tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: Rp ${fmt(ctx.parsed.x)}` } }
+        },
+        scales: {
+          x: { ticks: { font: { size: 10 }, color: tc.sub, callback: fmtMoneyTick }, grid: { color: tc.border } },
+          y: { ticks: { font: { size: 10 }, color: tc.sub }, grid: { color: tc.border } }
+        }
+      }
+    };
+
+    const insights = [
+      `Total kontribusi <b>${rows.length} Frontliner (FL)</b> pada ${esc(scopeLabel)} adalah <b>Rp ${fmt(totSales)}</b> dengan rata-rata <b>Rp ${fmt(avgFl)}/FL</b>.`,
+      topFl ? `Top Performer FL saat ini adalah <b>${esc(topFl.name)}</b> (${esc(topFl.storeName)}) dengan pencapaian <b>Rp ${fmt(topFl.total)}</b> (<b>${pct(topFl.ach)}</b> dari target).` : '',
+      `Sebanyak <b>${above80} dari ${rows.length} FL</b> (${rows.length ? pct(above80 / rows.length) : '0%'}) sudah mencapai minimal 80% target individu.`
+    ].filter(Boolean);
+
+    const tableHtml = `<div class="scrollx"><table>
+      <tr><th>#</th><th>Nama FL</th><th>Toko</th><th>Target FL</th><th>Device</th><th>Acc</th><th>VAS</th><th>Total Actual</th><th>Ach%</th><th>Est. Akhir</th><th>Attach Rate</th><th>Status</th></tr>
+      ${rows.map((r, i) => `<tr>
+        <td>${i + 1}</td>
+        <td><b>${esc(r.name)}</b></td>
+        <td>${esc(r.storeName)}</td>
+        <td>Rp ${fmt(r.target)}</td>
+        <td>Rp ${fmt(r.device)}</td>
+        <td>Rp ${fmt(r.acc)}</td>
+        <td>Rp ${fmt(r.vas)}</td>
+        <td><b>Rp ${fmt(r.total)}</b></td>
+        <td><b>${pct(r.ach)}</b></td>
+        <td>Rp ${fmt(r.est)}</td>
+        <td>${pct(r.attach)}</td>
+        <td>${chartBadge(r.ach)}</td>
+      </tr>`).join('')}
+      <tr style="font-weight:800;background:var(--surface-soft)">
+        <td colspan="3">Total (${rows.length} FL)</td>
+        <td>Rp ${fmt(totTarget)}</td>
+        <td>Rp ${fmt(rows.reduce((a, r) => a + r.device, 0))}</td>
+        <td>Rp ${fmt(rows.reduce((a, r) => a + r.acc, 0))}</td>
+        <td>Rp ${fmt(rows.reduce((a, r) => a + r.vas, 0))}</td>
+        <td>Rp ${fmt(totSales)}</td>
+        <td>${pct(totTarget ? totSales / totTarget : 0)}</td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+    </table></div>`;
+
+    return {
+      title: `Performa Per FL (${scopeLabel})`,
+      desc: 'Memeringkat seluruh Frontliner (FL) berdasarkan omzet aktual MTD dibanding target individu masing-masing (hijau = ≥100%, biru = 80–99%, oranye = <80%).',
+      panel1Title: 'Peringkat Actual vs Target per Frontliner (Top 25)',
+      panel2Title: '',
+      chartHeight: Math.max(420, Math.min(chartRows.length * 28 + 80, 720)),
+      kpis: [
+        { label: 'Jumlah FL', val: `${rows.length} orang` },
+        { label: 'Total Omzet FL', val: `Rp ${fmt(totSales)}` },
+        { label: 'Rata-rata / FL', val: `Rp ${fmt(avgFl)}` },
+        { label: 'Top FL', val: topFl ? topFl.name : '—' },
+        { label: 'FL ≥ 80% Target', val: `${above80} / ${rows.length}` }
+      ],
+      insights,
+      tableHtml,
+      conf1,
+      conf2: null
+    };
+  }
+
+  if (kind === 'store') {
+    const rows = storesF.map(s => {
+      const a = storeAgg(s.id, period);
+      const tg = getStoreTarget(s, period);
+      const tTotal = tg.targetDevice + tg.targetAcc + tg.targetVas;
+      return {
+        name: s.name,
+        device: a.device,
+        acc: a.acc,
+        vas: a.vas,
+        total: a.total,
+        target: tTotal,
+        ach: tTotal ? a.total / tTotal : 0,
+        attach: a.device ? a.acc / a.device : 0
+      };
+    });
+    const totD = rows.reduce((a, r) => a + r.device, 0);
+    const totA = rows.reduce((a, r) => a + r.acc, 0);
+    const totV = rows.reduce((a, r) => a + r.vas, 0);
+    const totAll = totD + totA + totV;
+    const best = [...rows].sort((a, b) => b.total - a.total)[0];
+
+    const conf1 = {
+      type: 'bar',
+      data: {
+        labels: rows.map(r => r.name),
+        datasets: [
+          { label: 'Device', data: rows.map(r => r.device), backgroundColor: '#1d4ed8', stack: 's' },
+          { label: 'Accessories', data: rows.map(r => r.acc), backgroundColor: '#16a34a', stack: 's' },
+          { label: 'VAS', data: rows.map(r => r.vas), backgroundColor: '#f59e0b', stack: 's' }
+        ]
+      },
+      options: baseChartOpts(true)
+    };
+    const conf2 = {
+      type: 'doughnut',
+      data: {
+        labels: rows.map(r => r.name),
+        datasets: [{ data: rows.map(r => r.total), backgroundColor: CHART_PALETTE }]
+      },
+      options: doughnutChartOpts(true)
+    };
+
+    const insights = [
+      `Total omzet gabungan ${esc(scopeLabel)} sebesar <b>Rp ${fmt(totAll)}</b> yang terdiri dari Device <b>${totAll ? pct(totD / totAll) : '0%'}</b>, Accessories <b>${totAll ? pct(totA / totAll) : '0%'}</b>, dan VAS <b>${totAll ? pct(totV / totAll) : '0%'}</b>.`,
+      best ? `Kontributor omzet terbesar adalah <b>${esc(best.name)}</b> sebesar <b>Rp ${fmt(best.total)}</b> (<b>${totAll ? pct(best.total / totAll) : '0%'}</b> dari total).` : '',
+      `Attachment rate rata-rata (Accessories / Device) adalah <b>${totD ? pct(totA / totD) : '0%'}</b>.`
+    ].filter(Boolean);
+
+    const tableHtml = `<div class="scrollx"><table>
+      <tr><th>Toko</th><th>Device</th><th>Accessories</th><th>VAS</th><th>Total Actual</th><th>Target Total</th><th>Ach%</th><th>Kontribusi</th><th>Attach Rate</th></tr>
+      ${rows.map(r => `<tr>
+        <td><b>${esc(r.name)}</b></td>
+        <td>Rp ${fmt(r.device)}</td>
+        <td>Rp ${fmt(r.acc)}</td>
+        <td>Rp ${fmt(r.vas)}</td>
+        <td><b>Rp ${fmt(r.total)}</b></td>
+        <td>Rp ${fmt(r.target)}</td>
+        <td>${pct(r.ach)}</td>
+        <td>${totAll ? pct(r.total / totAll) : '0%'}</td>
+        <td>${pct(r.attach)}</td>
+      </tr>`).join('')}
+      <tr style="font-weight:800;background:var(--surface-soft)">
+        <td>Total</td>
+        <td>Rp ${fmt(totD)}</td>
+        <td>Rp ${fmt(totA)}</td>
+        <td>Rp ${fmt(totV)}</td>
+        <td>Rp ${fmt(totAll)}</td>
+        <td>Rp ${fmt(rows.reduce((a, r) => a + r.target, 0))}</td>
+        <td>—</td>
+        <td>100%</td>
+        <td>${totD ? pct(totA / totD) : '0%'}</td>
+      </tr>
+    </table></div>`;
+
+    return {
+      title: `Komposisi Penjualan Per Toko (${scopeLabel})`,
+      desc: 'Menampilkan komposisi bertumpuk (stacked) antara Device, Accessories, dan VAS di setiap toko beserta porsi kontribusi tiap toko terhadap total jaringan.',
+      panel1Title: 'Stacked Bar Device + Acc + VAS per Toko',
+      panel2Title: 'Porsi Kontribusi Omzet per Toko',
+      kpis: [
+        { label: 'Total Omzet', val: `Rp ${fmt(totAll)}` },
+        { label: 'Porsi Device', val: totAll ? pct(totD / totAll) : '0%' },
+        { label: 'Porsi Accessories', val: totAll ? pct(totA / totAll) : '0%' },
+        { label: 'Porsi VAS', val: totAll ? pct(totV / totAll) : '0%' },
+        { label: 'Attachment Rate', val: totD ? pct(totA / totD) : '0%' }
+      ],
+      insights,
+      tableHtml,
+      conf1,
+      conf2
+    };
+  }
+
+  if (kind === 'category_mix') {
+    let dev = 0, acc = 0, vas = 0, tDev = 0, tAcc = 0, tVas = 0;
+    storesF.forEach(s => {
+      const a = storeAgg(s.id, period);
+      const t = getStoreTarget(s, period);
+      dev += a.device; acc += a.acc; vas += a.vas;
+      tDev += t.targetDevice; tAcc += t.targetAcc; tVas += t.targetVas;
+    });
+    const tot = dev + acc + vas;
+    const tTot = tDev + tAcc + tVas;
+    const cats = [
+      { name: 'Device', icon: '📱', actual: dev, target: tDev, weight: '70%' },
+      { name: 'Accessories', icon: '🎧', actual: acc, target: tAcc, weight: '20%' },
+      { name: 'VAS', icon: '✨', actual: vas, target: tVas, weight: '10%' }
+    ];
+
+    const conf1 = {
+      type: 'bar',
+      data: {
+        labels: cats.map(c => c.name),
+        datasets: [
+          { label: 'Target', data: cats.map(c => c.target), backgroundColor: '#cbd5e1', borderRadius: 4 },
+          { label: 'Actual MTD', data: cats.map(c => c.actual), backgroundColor: ['#1d4ed8', '#16a34a', '#f59e0b'], borderRadius: 4 }
+        ]
+      },
+      options: baseChartOpts(false)
+    };
+    const conf2 = {
+      type: 'doughnut',
+      data: {
+        labels: cats.map(c => c.name),
+        datasets: [{ data: cats.map(c => c.actual), backgroundColor: ['#1d4ed8', '#16a34a', '#f59e0b'] }]
+      },
+      options: doughnutChartOpts(true)
+    };
+
+    const insights = [
+      `Kategori <b>Device</b> menyumbang <b>${tot ? pct(dev / tot) : '0%'}</b> dari total omzet dengan pencapaian target <b>${tDev ? pct(dev / tDev) : '0%'}</b>.`,
+      `Kategori <b>Accessories</b> mencapai <b>${tAcc ? pct(acc / tAcc) : '0%'}</b> dari target (attachment rate terhadap Device: <b>${dev ? pct(acc / dev) : '0%'}</b>).`,
+      `Kategori <b>VAS</b> mencapai <b>${tVas ? pct(vas / tVas) : '0%'}</b> dari target (rasio terhadap Device: <b>${dev ? pct(vas / dev) : '0%'}</b>).`
+    ];
+
+    const tableHtml = `<div class="scrollx"><table>
+      <tr><th>Kategori</th><th>Bobot Skor</th><th>Target</th><th>Actual MTD</th><th>Gap</th><th>Ach%</th><th>Kontribusi Omzet</th><th>Status</th></tr>
+      ${cats.map(c => {
+        const gap = c.target - c.actual;
+        const ach = c.target ? c.actual / c.target : 0;
+        return `<tr>
+          <td>${c.icon} <b>${c.name}</b></td>
+          <td>${c.weight}</td>
+          <td>Rp ${fmt(c.target)}</td>
+          <td><b>Rp ${fmt(c.actual)}</b></td>
+          <td class="${gap <= 0 ? 'good' : 'bad'}">${gap <= 0 ? '+' : '−'}Rp ${fmt(Math.abs(gap))}</td>
+          <td><b>${pct(ach)}</b></td>
+          <td>${tot ? pct(c.actual / tot) : '0%'}</td>
+          <td>${chartBadge(ach)}</td>
+        </tr>`;
+      }).join('')}
+      <tr style="font-weight:800;background:var(--surface-soft)">
+        <td>Total</td>
+        <td>100%</td>
+        <td>Rp ${fmt(tTot)}</td>
+        <td>Rp ${fmt(tot)}</td>
+        <td class="${tTot - tot <= 0 ? 'good' : 'bad'}">${tTot - tot <= 0 ? '+' : '−'}Rp ${fmt(Math.abs(tTot - tot))}</td>
+        <td>${pct(tTot ? tot / tTot : 0)}</td>
+        <td>100%</td>
+        <td>${chartBadge(tTot ? tot / tTot : 0)}</td>
+      </tr>
+    </table></div>`;
+
+    return {
+      title: `Komposisi Kategori (${scopeLabel})`,
+      desc: 'Mengukur keseimbangan kontribusi dan pencapaian target di tiga pilar utama (Device 70%, Accessories 20%, VAS 10%) serta rasio attachment terhadap penjualan Device.',
+      panel1Title: 'Target vs Actual per Kategori',
+      panel2Title: 'Proporsi Omzet Kategori',
+      kpis: [
+        { label: 'Device Ach%', val: pct(tDev ? dev / tDev : 0) },
+        { label: 'Accessories Ach%', val: pct(tAcc ? acc / tAcc : 0) },
+        { label: 'VAS Ach%', val: pct(tVas ? vas / tVas : 0) },
+        { label: 'Attach Rate Acc/Dev', val: pct(dev ? acc / dev : 0) },
+        { label: 'Rasio VAS/Dev', val: pct(dev ? vas / dev : 0) }
+      ],
+      insights,
+      tableHtml,
+      conf1,
+      conf2
+    };
+  }
+
+  if (kind === 'vas') {
+    const rows = storesF.map(s => {
+      const agg = aggregateRawByBrand(rawAgg.filter(r => r.sn === s.name && matchPeriod(r.d, period)));
+      const ins = agg.val.vasIns || 0;
+      const prov = agg.val.vasProv || 0;
+      const qIns = agg.qty.vasIns || 0;
+      const qProv = agg.qty.vasProv || 0;
+      const tVas = getStoreTarget(s, period).targetVas || 0;
+      const tot = ins + prov;
+      return { name: s.name, ins, prov, qIns, qProv, tot, tVas, ach: tVas ? tot / tVas : 0 };
+    });
+    const totIns = rows.reduce((a, r) => a + r.ins, 0);
+    const totProv = rows.reduce((a, r) => a + r.prov, 0);
+    const totVas = totIns + totProv;
+    const totTarget = rows.reduce((a, r) => a + r.tVas, 0);
+    const best = [...rows].sort((a, b) => b.tot - a.tot)[0];
+
+    const conf1 = {
+      type: 'bar',
+      data: {
+        labels: rows.map(r => r.name),
+        datasets: [
+          { label: 'VAS Insurance', data: rows.map(r => r.ins), backgroundColor: '#0891b2', borderRadius: 4 },
+          { label: 'VAS Provider', data: rows.map(r => r.prov), backgroundColor: '#db2777', borderRadius: 4 }
+        ]
+      },
+      options: baseChartOpts(false)
+    };
+    const conf2 = {
+      type: 'doughnut',
+      data: {
+        labels: ['VAS Insurance', 'VAS Provider'],
+        datasets: [{ data: [totIns, totProv], backgroundColor: ['#0891b2', '#db2777'] }]
+      },
+      options: doughnutChartOpts(true)
+    };
+
+    const insights = [
+      `Total penjualan VAS ${esc(scopeLabel)} mencapai <b>Rp ${fmt(totVas)}</b> (${totTarget ? pct(totVas / totTarget) : '0%'} dari target VAS Rp ${fmt(totTarget)}).`,
+      `Komposisi didominasi oleh <b>${totIns >= totProv ? 'VAS Insurance' : 'VAS Provider'}</b> sebesar <b>${totVas ? pct(Math.max(totIns, totProv) / totVas) : '0%'}</b>.`,
+      best ? `Toko dengan kontribusi VAS tertinggi adalah <b>${esc(best.name)}</b> sebesar <b>Rp ${fmt(best.tot)}</b> (${best.qIns + best.qProv} transaksi).` : ''
+    ].filter(Boolean);
+
+    const tableHtml = `<div class="scrollx"><table>
+      <tr><th>Toko</th><th>VAS Insurance</th><th>QTY Ins</th><th>VAS Provider</th><th>QTY Prov</th><th>Total VAS</th><th>Target VAS</th><th>Ach%</th><th>Status</th></tr>
+      ${rows.map(r => `<tr>
+        <td><b>${esc(r.name)}</b></td>
+        <td>Rp ${fmt(r.ins)}</td>
+        <td>${fmt(r.qIns)}</td>
+        <td>Rp ${fmt(r.prov)}</td>
+        <td>${fmt(r.qProv)}</td>
+        <td><b>Rp ${fmt(r.tot)}</b></td>
+        <td>Rp ${fmt(r.tVas)}</td>
+        <td><b>${pct(r.ach)}</b></td>
+        <td>${chartBadge(r.ach)}</td>
+      </tr>`).join('')}
+      <tr style="font-weight:800;background:var(--surface-soft)">
+        <td>Total</td>
+        <td>Rp ${fmt(totIns)}</td>
+        <td>${fmt(rows.reduce((a, r) => a + r.qIns, 0))}</td>
+        <td>Rp ${fmt(totProv)}</td>
+        <td>${fmt(rows.reduce((a, r) => a + r.qProv, 0))}</td>
+        <td>Rp ${fmt(totVas)}</td>
+        <td>Rp ${fmt(totTarget)}</td>
+        <td>${pct(totTarget ? totVas / totTarget : 0)}</td>
+        <td>${chartBadge(totTarget ? totVas / totTarget : 0)}</td>
+      </tr>
+    </table></div>`;
+
+    return {
+      title: `Detail Penjualan VAS (${scopeLabel})`,
+      desc: 'Memecah pendapatan Value Added Service (VAS) menjadi proteksi asuransi (VAS Insurance) dan paket/aktivasi operator (VAS Provider) per toko beserta volume unitnya.',
+      panel1Title: 'VAS Insurance vs VAS Provider per Toko',
+      panel2Title: 'Proporsi Insurance vs Provider',
+      kpis: [
+        { label: 'Total VAS', val: `Rp ${fmt(totVas)}` },
+        { label: 'VAS Insurance', val: `Rp ${fmt(totIns)}` },
+        { label: 'VAS Provider', val: `Rp ${fmt(totProv)}` },
+        { label: 'Target VAS', val: `Rp ${fmt(totTarget)}` },
+        { label: 'Ach% VAS', val: pct(totTarget ? totVas / totTarget : 0) }
+      ],
+      insights,
+      tableHtml,
+      conf1,
+      conf2
+    };
+  }
+
+  if (kind === 'device_store') {
+    const rows = storesF.map(s => {
+      const actual = storeAgg(s.id, period).device;
+      const target = getStoreTarget(s, period).targetDevice || 0;
+      const gap = target - actual;
+      const est = live && pr.elapsed ? (actual / pr.elapsed) * pr.days : actual;
+      return { name: s.name, actual, target, gap, ach: target ? actual / target : 0, est };
+    });
+    const totAct = rows.reduce((a, r) => a + r.actual, 0);
+    const totTgt = rows.reduce((a, r) => a + r.target, 0);
+    const sorted = [...rows].sort((a, b) => b.actual - a.actual);
+    const best = sorted[0];
+
+    const conf1 = {
+      type: 'bar',
+      data: {
+        labels: rows.map(r => r.name),
+        datasets: [
+          { label: 'Target Device', data: rows.map(r => r.target), backgroundColor: '#cbd5e1', borderRadius: 4 },
+          { label: 'Actual Device', data: rows.map(r => r.actual), backgroundColor: CHART_PALETTE, borderRadius: 4 }
+        ]
+      },
+      options: baseChartOpts(false)
+    };
+    const conf2 = {
+      type: 'doughnut',
+      data: {
+        labels: rows.map(r => r.name),
+        datasets: [{ data: rows.map(r => r.actual), backgroundColor: CHART_PALETTE }]
+      },
+      options: doughnutChartOpts(true)
+    };
+
+    const insights = [
+      `Total penjualan Device ${esc(scopeLabel)} sebesar <b>Rp ${fmt(totAct)}</b> (${pct(totTgt ? totAct / totTgt : 0)} dari target Device Rp ${fmt(totTgt)}).`,
+      best ? `Toko dengan omzet Device tertinggi adalah <b>${esc(best.name)}</b> sebesar <b>Rp ${fmt(best.actual)}</b> (kontribusi ${totAct ? pct(best.actual / totAct) : '0%'}).` : '',
+      `Selisih terhadap target Device keseluruhan adalah <b class="${totTgt - totAct <= 0 ? 'good' : 'bad'}">${totTgt - totAct <= 0 ? '+' : '−'}Rp ${fmt(Math.abs(totTgt - totAct))}</b>.`
+    ].filter(Boolean);
+
+    const tableHtml = `<div class="scrollx"><table>
+      <tr><th>Toko</th><th>Target Device</th><th>Actual Device</th><th>Gap</th><th>Ach%</th><th>Est. Akhir</th><th>Kontribusi</th><th>Status</th></tr>
+      ${rows.map(r => `<tr>
+        <td><b>${esc(r.name)}</b></td>
+        <td>Rp ${fmt(r.target)}</td>
+        <td><b>Rp ${fmt(r.actual)}</b></td>
+        <td class="${r.gap <= 0 ? 'good' : 'bad'}">${r.gap <= 0 ? '+' : '−'}Rp ${fmt(Math.abs(r.gap))}</td>
+        <td><b>${pct(r.ach)}</b></td>
+        <td>Rp ${fmt(r.est)}</td>
+        <td>${totAct ? pct(r.actual / totAct) : '0%'}</td>
+        <td>${chartBadge(r.ach)}</td>
+      </tr>`).join('')}
+      <tr style="font-weight:800;background:var(--surface-soft)">
+        <td>Total</td>
+        <td>Rp ${fmt(totTgt)}</td>
+        <td>Rp ${fmt(totAct)}</td>
+        <td class="${totTgt - totAct <= 0 ? 'good' : 'bad'}">${totTgt - totAct <= 0 ? '+' : '−'}Rp ${fmt(Math.abs(totTgt - totAct))}</td>
+        <td>${pct(totTgt ? totAct / totTgt : 0)}</td>
+        <td>—</td>
+        <td>100%</td>
+        <td>${chartBadge(totTgt ? totAct / totTgt : 0)}</td>
+      </tr>
+    </table></div>`;
+
+    return {
+      title: `Penjualan Device Semua Toko (${scopeLabel})`,
+      desc: 'Fokus memantau performa kategori utama (Device, bobot 70% dari skor toko) di setiap cabang beserta target dan kontribusinya.',
+      panel1Title: 'Target vs Actual Device per Toko',
+      panel2Title: 'Porsi Penjualan Device per Toko',
+      kpis: [
+        { label: 'Total Device', val: `Rp ${fmt(totAct)}` },
+        { label: 'Target Device', val: `Rp ${fmt(totTgt)}` },
+        { label: 'Ach% Device', val: pct(totTgt ? totAct / totTgt : 0) },
+        { label: 'Top Toko Device', val: best ? best.name : '—' }
+      ],
+      insights,
+      tableHtml,
+      conf1,
+      conf2
+    };
+  }
+
+  if (kind === 'by_brand') {
+    const rs = rawAgg.filter(r => matchPeriod(r.d, period) && (!gStoreSel || activeStoreNames.has(r.sn)));
+    const agg = aggregateRawByBrand(rs);
+    const tgtBrand = {};
+    BRAND_COLS.forEach(b => { tgtBrand[b.key] = 0; });
+    storesF.forEach(s => {
+      const bt = getStoreBrandTarget(s, period);
+      BRAND_COLS.forEach(b => { tgtBrand[b.key] += bt[b.key] || 0; });
+    });
+    const rows = BRAND_COLS.map((b, i) => {
+      const val = agg.val[b.key] || 0;
+      const qty = agg.qty[b.key] || 0;
+      const tgt = tgtBrand[b.key] || 0;
+      return { key: b.key, label: b.label, icon: b.icon, color: CHART_PALETTE[i % CHART_PALETTE.length], val, qty, tgt, ach: tgt ? val / tgt : 0 };
+    }).sort((a, b) => b.val - a.val);
+
+    const totVal = rows.reduce((a, r) => a + r.val, 0);
+    const totQty = rows.reduce((a, r) => a + r.qty, 0);
+    const totTgt = rows.reduce((a, r) => a + r.tgt, 0);
+    const topBrand = rows[0];
+
+    const conf1 = {
+      type: 'bar',
+      data: {
+        labels: rows.map(r => r.label),
+        datasets: [
+          { label: 'Actual', data: rows.map(r => r.val), backgroundColor: rows.map(r => r.color), borderRadius: 4 },
+          { label: 'Target Brand', data: rows.map(r => r.tgt), backgroundColor: '#cbd5e1', borderRadius: 4 }
+        ]
+      },
+      options: baseChartOpts(false)
+    };
+    const conf2 = {
+      type: 'doughnut',
+      data: {
+        labels: rows.filter(r => r.val > 0).map(r => r.label),
+        datasets: [{ data: rows.filter(r => r.val > 0).map(r => r.val), backgroundColor: rows.filter(r => r.val > 0).map(r => r.color) }]
+      },
+      options: doughnutChartOpts(true)
+    };
+
+    const insights = [
+      `Total penjualan lintas semua brand pada ${esc(scopeLabel)} adalah <b>Rp ${fmt(totVal)}</b> (<b>${fmt(totQty)}</b> unit terjual).`,
+      topBrand ? `Brand dengan omzet terbesar adalah <b>${topBrand.icon} ${esc(topBrand.label)}</b> sebesar <b>Rp ${fmt(topBrand.val)}</b> (<b>${totVal ? pct(topBrand.val / totVal) : '0%'}</b> dari total, ${fmt(topBrand.qty)} unit).` : '',
+      rows[1] ? `Peringkat kedua ditempati oleh <b>${rows[1].icon} ${esc(rows[1].label)}</b> sebesar <b>Rp ${fmt(rows[1].val)}</b> (${totVal ? pct(rows[1].val / totVal) : '0%'}).` : ''
+    ].filter(Boolean);
+
+    const tableHtml = `<div class="scrollx"><table>
+      <tr><th>Brand / Segmen</th><th>Target</th><th>Actual</th><th>Gap</th><th>Ach%</th><th>Unit (QTY)</th><th>Rata-rata/Unit</th><th>Kontribusi</th></tr>
+      ${rows.map(r => {
+        const gap = r.tgt - r.val;
+        return `<tr>
+          <td>${r.icon} <b>${esc(r.label)}</b></td>
+          <td>Rp ${fmt(r.tgt)}</td>
+          <td><b>Rp ${fmt(r.val)}</b></td>
+          <td class="${gap <= 0 ? 'good' : 'bad'}">${gap <= 0 ? '+' : '−'}Rp ${fmt(Math.abs(gap))}</td>
+          <td>${r.tgt ? `<b>${pct(r.ach)}</b>` : '—'}</td>
+          <td>${fmt(r.qty)}</td>
+          <td>Rp ${fmt(r.qty ? r.val / r.qty : 0)}</td>
+          <td>${totVal ? pct(r.val / totVal) : '0%'}</td>
+        </tr>`;
+      }).join('')}
+      <tr style="font-weight:800;background:var(--surface-soft)">
+        <td>Total</td>
+        <td>Rp ${fmt(totTgt)}</td>
+        <td>Rp ${fmt(totVal)}</td>
+        <td>—</td>
+        <td>${pct(totTgt ? totVal / totTgt : 0)}</td>
+        <td>${fmt(totQty)}</td>
+        <td>—</td>
+        <td>100%</td>
+      </tr>
+    </table></div>`;
+
+    return {
+      title: `Penjualan By Brand (${scopeLabel})`,
+      desc: 'Mengurutkan performa setiap brand smartphone dan segmen aksesoris/VAS dari omzet tertinggi ke terendah beserta perbandingan target brand, volume unit, dan nilai rata-rata per unit (ASP).',
+      panel1Title: 'Actual vs Target per Brand',
+      panel2Title: 'Market Share Internal per Brand',
+      kpis: [
+        { label: 'Total Omzet Brand', val: `Rp ${fmt(totVal)}` },
+        { label: 'Total Unit', val: `${fmt(totQty)} unit` },
+        { label: 'Brand #1', val: topBrand ? topBrand.label : '—' },
+        { label: 'Share Brand #1', val: topBrand && totVal ? pct(topBrand.val / totVal) : '0%' }
+      ],
+      insights,
+      tableHtml,
+      conf1,
+      conf2
+    };
+  }
+
+  if (kind === 'store_by_brand') {
+    const storeRows = storesF.map(s => {
+      const agg = aggregateRawByBrand(rawAgg.filter(r => r.sn === s.name && matchPeriod(r.d, period)));
+      const tot = BRAND_COLS.reduce((a, b) => a + (agg.val[b.key] || 0), 0);
+      return { name: s.name, val: agg.val, tot };
+    });
+    const datasets = BRAND_COLS.map((b, i) => ({
+      label: b.label,
+      data: storeRows.map(sr => sr.val[b.key] || 0),
+      backgroundColor: CHART_PALETTE[i % CHART_PALETTE.length],
+      stack: 's'
+    }));
+    const grandTot = storeRows.reduce((a, r) => a + r.tot, 0);
+
+    const conf1 = {
+      type: 'bar',
+      data: { labels: storeRows.map(r => r.name), datasets },
+      options: baseChartOpts(true)
+    };
+
+    const brandTotals = {};
+    BRAND_COLS.forEach(b => {
+      brandTotals[b.key] = storeRows.reduce((a, r) => a + (r.val[b.key] || 0), 0);
+    });
+    const insights = storeRows.map(sr => {
+      const topB = [...BRAND_COLS].sort((a, b) => (sr.val[b.key] || 0) - (sr.val[a.key] || 0))[0];
+      const topVal = topB ? (sr.val[topB.key] || 0) : 0;
+      return `<b>${esc(sr.name)}</b>: total Rp ${fmt(sr.tot)} — didominasi oleh <b>${topB ? esc(topB.label) : '-'}</b> (${sr.tot ? pct(topVal / sr.tot) : '0%'}).`;
+    });
+
+    const tableHtml = `<div class="scrollx"><table>
+      <tr><th>Toko</th>${BRAND_COLS.map(b => `<th>${esc(b.label)}</th>`).join('')}<th>Total</th></tr>
+      ${storeRows.map(sr => `<tr>
+        <td><b>${esc(sr.name)}</b></td>
+        ${BRAND_COLS.map(b => `<td>${sr.val[b.key] ? `Rp ${fmt(sr.val[b.key])}` : '<span class="muted">0</span>'}</td>`).join('')}
+        <td><b>Rp ${fmt(sr.tot)}</b></td>
+      </tr>`).join('')}
+      <tr style="font-weight:800;background:var(--surface-soft)">
+        <td>Total</td>
+        ${BRAND_COLS.map(b => `<td>Rp ${fmt(brandTotals[b.key])}</td>`).join('')}
+        <td>Rp ${fmt(grandTot)}</td>
+      </tr>
+    </table></div>`;
+
+    return {
+      title: `Matriks Toko x Brand (${scopeLabel})`,
+      desc: 'Memetakan sebaran penjualan setiap brand di seluruh toko secara bertumpuk (stacked) dan dalam tabel matriks penuh agar mudah melihat spesialisasi atau kekosongan brand per cabang.',
+      panel1Title: 'Distribusi Brand per Toko (Stacked)',
+      panel2Title: '',
+      kpis: [
+        { label: 'Total Matriks', val: `Rp ${fmt(grandTot)}` },
+        { label: 'Jumlah Toko', val: `${storeRows.length} toko` },
+        { label: 'Kategori Brand', val: `${BRAND_COLS.length} segmen` }
+      ],
+      insights,
+      tableHtml,
+      conf1,
+      conf2: null
+    };
+  }
+
+  return null;
+}
+
+function renderChartTab() {
+  const chips = CHART_TABS.map(c => `<button type="button" class="brand-subtab${chartSubMenu === c.key ? ' active' : ''}" data-chart="${c.key}">${c.icon} ${esc(c.label)}</button>`).join('');
+  const bundle = getChartBundle(chartSubMenu) || getChartBundle('actual_vs_target');
+  const kpiHtml = bundle.kpis && bundle.kpis.length
+    ? `<div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-bottom:14px">${bundle.kpis.map(k => `<div class="tile"><span>${esc(k.label)}</span><b class="${k.cls || ''}">${esc(k.val)}</b></div>`).join('')}</div>`
+    : '';
+  const chH = bundle.chartHeight || 390;
+  const chartsHtml = bundle.conf2
+    ? `<div class="chart-grid-2">
+        <div class="chart-panel">
+          <div class="chart-panel-title"><span>${esc(bundle.panel1Title)}</span></div>
+          <div style="position:relative;height:${chH}px;max-width:100%"><canvas id="chartCanvas"></canvas></div>
+        </div>
+        <div class="chart-panel">
+          <div class="chart-panel-title"><span>${esc(bundle.panel2Title)}</span></div>
+          <div style="position:relative;height:${chH}px;max-width:100%"><canvas id="chartCanvas2"></canvas></div>
+        </div>
+      </div>`
+    : `<div class="chart-panel">
+        <div class="chart-panel-title"><span>${esc(bundle.panel1Title)}</span></div>
+        <div style="position:relative;height:${chH}px;max-width:100%"><canvas id="chartCanvas"></canvas></div>
+      </div>`;
+
+  const insightHtml = bundle.insights && bundle.insights.length
+    ? `<div class="chart-insight-box">
+        <div class="chart-desc-title" style="margin-bottom:4px">💡 Insight & Ringkasan Data</div>
+        <ul>${bundle.insights.map(line => `<li>${line}</li>`).join('')}</ul>
+      </div>`
+    : '';
+
+  return `
+  ${renderPeriodBar('chart-period')}
+  ${renderStoreBar()}
+  <div class="card" style="margin-bottom:12px">
+    <div style="display:flex;flex-wrap:wrap;gap:6px">${chips}</div>
+  </div>
+  <div class="card">
+    <h3><span>📊 ${esc(bundle.title)}</span><span class="badge warn">${esc(formatPeriodLabel(selectedPeriod))}</span></h3>
+    <div class="chart-desc-box">
+      <div class="chart-desc-title">📝 Deskripsi & Cara Membaca Grafik</div>
+      <div>${esc(bundle.desc)}</div>
+    </div>
+    ${kpiHtml}
+    ${chartsHtml}
+    ${insightHtml}
+  </div>
+  <div class="card">
+    <h3><span>📋 Detail Data & Angka Lengkap</span><span class="sub" style="margin:0">${esc(bundle.title)}</span></h3>
+    ${bundle.tableHtml}
+  </div>`;
+}
+
+function wireChartTab() {
+  document.querySelectorAll('[data-chart]').forEach(btn => {
+    btn.onclick = () => { chartSubMenu = btn.dataset.chart; render(); };
+  });
+  const selP = document.getElementById('chart-period');
+  if (selP) {
+    selP.onchange = () => { selectedPeriod = selP.value; dxDay = 0; render(); };
+  }
+  if (chartInst) { try { chartInst.destroy(); } catch (e) {} chartInst = null; }
+  if (chartInst2) { try { chartInst2.destroy(); } catch (e) {} chartInst2 = null; }
+  if (typeof Chart === 'undefined') return;
+  const bundle = getChartBundle(chartSubMenu);
+  if (!bundle) return;
+  const c1 = document.getElementById('chartCanvas');
+  if (c1 && bundle.conf1) chartInst = new Chart(c1.getContext('2d'), bundle.conf1);
+  const c2 = document.getElementById('chartCanvas2');
+  if (c2 && bundle.conf2) chartInst2 = new Chart(c2.getContext('2d'), bundle.conf2);
+}
+
 function render() {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.t === tab));
   renderGStoreOptions();
@@ -4462,6 +5849,7 @@ function render() {
     if (tab === 'summary') mainHtml = renderSummary();
     else if (tab === 'category') mainHtml = renderCategory();
     else if (tab === 'bybrand') mainHtml = renderByBrand();
+    else if (tab === 'chart') mainHtml = renderChartTab();
     else if (tab === 'dash') mainHtml = renderDash();
     else if (tab === 'detail') mainHtml = renderDetail();
     else if (tab === 'import') mainHtml = renderImport();
@@ -4479,6 +5867,16 @@ function render() {
     el.innerHTML = `<div class="card">Terjadi kesalahan tampilan: ${esc(err.message)}</div>`;
   }
   wireEvents();
+  syncDateOverrideUI();
+  if (tab === 'chart') wireChartTab();
+}
+function syncDateOverrideUI() {
+  const pr = periodProgress(selectedPeriod === 'ALL' ? localYM() : selectedPeriod);
+  const inpE = document.getElementById('ov-elapsed'), inpD = document.getElementById('ov-days');
+  if (inpE && document.activeElement !== inpE) inpE.value = pr.elapsed;
+  if (inpD && document.activeElement !== inpD) inpD.value = pr.days;
+  const wrap = document.getElementById('date-override');
+  if (wrap) wrap.classList.toggle('is-override', !!(dateOverride && dateOverride.period === (selectedPeriod === 'ALL' ? localYM() : selectedPeriod)));
 }
 
 function wireEvents() {
@@ -4526,6 +5924,12 @@ function wireEvents() {
     btnTheme.innerHTML = THEME_LABELS[currentTheme] || THEME_LABELS.light;
     btnTheme.onclick = () => applyTheme(currentTheme === 'light' ? 'dark' : (currentTheme === 'dark' ? 'mono' : 'light'));
   }
+
+  const ovE = document.getElementById('ov-elapsed'), ovD = document.getElementById('ov-days'), ovR = document.getElementById('ov-reset');
+  const ovPeriod = () => selectedPeriod === 'ALL' ? localYM() : selectedPeriod;
+  if (ovE) ovE.onchange = () => { setDateOverride(ovE.value, (ovD && ovD.value) || periodProgress(ovPeriod()).days, ovPeriod()); render(); };
+  if (ovD) ovD.onchange = () => { setDateOverride((ovE && ovE.value) || 0, ovD.value, ovPeriod()); render(); };
+  if (ovR) ovR.onclick = () => { clearDateOverride(); render(); notify('Estimasi kembali mengikuti tanggal perangkat ✓'); };
 
   const btnRefresh = document.getElementById('btn-refresh');
   if (btnRefresh) btnRefresh.onclick = () => pullCloud(true);
@@ -4817,14 +6221,159 @@ document.addEventListener('click', (e) => {
   }
 });
 
+// ===== Sinkronisasi online lintas-device (kapabilitas "db" Artifact) =====
+// Saat beberapa orang membuka link dashboard yang sama, data (cfg/sales/rawAgg/catMap)
+// disimpan bersama di satu dokumen database, dan setiap perubahan (mis. upload RAW harian)
+// langsung dipantulkan real-time ke semua device lain yang sedang membuka link ini.
+const CLOUD_DB_DOC = 'shared/data';
+let dbNS = null;
+function setSyncPill(state, label) {
+  const el = document.getElementById('cloud-pill');
+  if (!el) return;
+  const map = { on: '☁️ ', off: '📴 ', busy: '⏳ ' };
+  el.textContent = (map[state] || '📴 ') + (label || (state === 'on' ? 'Online' : state === 'busy' ? 'Menghubungkan…' : 'Lokal'));
+  el.title = state === 'on'
+    ? 'Tersambung ke database bersama — perubahan otomatis terlihat di semua device yang membuka link ini'
+    : 'Belum tersambung ke database bersama — data hanya tersimpan di perangkat ini (buka dashboard ini via link claude.ai yang dipublikasikan untuk sinkronisasi online)';
+}
+function applyRemoteData(data, isLiveUpdate) {
+  if (!data) return;
+  let changed = false;
+  if (Array.isArray(data.stores)) { cfg.stores = data.stores; changed = true; }
+  if (Array.isArray(data.staff)) { cfg.staff = data.staff; changed = true; }
+  if (Array.isArray(data.sales)) { sales = data.sales; changed = true; }
+  if (Array.isArray(data.rawAgg)) { rawAgg = data.rawAgg; changed = true; }
+  if (data.catMap) { catMap = data.catMap; changed = true; }
+  if (!changed) return;
+  try {
+    localStorage.setItem(RAW_KEY, JSON.stringify(rawAgg));
+    localStorage.setItem(MAP_KEY, JSON.stringify(catMap));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ cfg, sales }));
+  } catch (e) {}
+  render();
+  if (isLiveUpdate) notify('Data terbaru diterima dari server ☁️');
+}
+async function pushSharedDb() {
+  if (!dbNS) return;
+  try {
+    await dbNS.doc(CLOUD_DB_DOC).set({ stores: cfg.stores, staff: cfg.staff, sales, rawAgg, catMap, updatedAt: Date.now() });
+    setSyncPill('on', 'Tersimpan online');
+  } catch (e) { /* bukan Contributor/Editor, atau sedang offline — diam-diam lanjut pakai data lokal */ }
+}
+async function initCloudSync() {
+  if (typeof claude === 'undefined' || !claude.use) { setSyncPill('off'); return; }
+  setSyncPill('busy');
+  try { dbNS = await claude.use('db'); } catch (e) { dbNS = null; }
+  if (!dbNS) { setSyncPill('off'); return; }
+  try {
+    const snap = await dbNS.doc(CLOUD_DB_DOC).get();
+    if (snap && snap.exists) applyRemoteData(snap.data());
+    else await pushSharedDb(); // dokumen belum ada → jadikan data saat ini sebagai data awal bersama
+  } catch (e) {}
+  try {
+    dbNS.doc(CLOUD_DB_DOC).onSnapshot(snap => {
+      if (!snap || !snap.exists) return;
+      applyRemoteData(snap.data(), true);
+    });
+  } catch (e) {}
+  setSyncPill('on');
+}
+
+function openCloudModal() {
+  const bd = document.getElementById('cloud-modal-backdrop');
+  if (!bd) return;
+  const cCfg = getCloudCfg();
+  const sEl = document.getElementById('cm-stores'); if (sEl) sEl.textContent = (cfg.stores || []).length;
+  const fEl = document.getElementById('cm-staff'); if (fEl) fEl.textContent = (cfg.staff || []).length;
+  const dEl = document.getElementById('cm-sales'); if (dEl) dEl.textContent = (sales || []).length;
+  const rEl = document.getElementById('cm-raw'); if (rEl) rEl.textContent = (rawAgg || []).length;
+  const chk = document.getElementById('cm-autosync'); if (chk) chk.checked = cCfg.autoSync !== false;
+  const inpS = document.getElementById('cm-script-url'); if (inpS) inpS.value = cCfg.scriptUrl || '';
+  const inpF = document.getElementById('cm-firebase-url'); if (inpF) inpF.value = cCfg.firebaseUrl || '';
+  const stEl = document.getElementById('cloud-modal-status');
+  if (stEl) {
+    stEl.textContent = lastSyncAt
+      ? `Status: Terhubung & Tersinkron (${lastSyncAt})`
+      : (isCloud ? 'Status: Siap sinkronisasi ke Google Apps Script' : 'Status: Mode Lokal (belum ada endpoint aktif)');
+  }
+  bd.classList.add('open');
+}
+function closeCloudModal() {
+  const bd = document.getElementById('cloud-modal-backdrop');
+  if (bd) bd.classList.remove('open');
+}
+function downloadUpdatedSnapshotHtml() {
+  try {
+    const snap = {
+      stores: cfg.stores || [],
+      staff: cfg.staff || [],
+      monthlyTargets: cfg.monthlyTargets || {},
+      sales: sales || [],
+      rawAgg: rawAgg || [],
+      catMap: catMap || {},
+      exportedAt: new Date().toISOString()
+    };
+    const docHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    const replaced = docHtml.replace(/const EMBED_MTD_DATA = \{[\s\S]*?\};/, 'const EMBED_MTD_DATA = ' + JSON.stringify(snap) + ';');
+    const blob = new Blob([replaced], { type: 'text/html;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'dashboard_gtn_v13_online_latest.html';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    notify('File HTML snapshot terbaru diunduh 📥');
+  } catch (e) {
+    console.error(e);
+    notify('Gagal membuat file snapshot');
+  }
+}
+
+(function wireCloudModal() {
+  const pill = document.getElementById('cloud-pill');
+  if (pill) pill.onclick = openCloudModal;
+  const btnClose = document.getElementById('cloud-modal-close');
+  if (btnClose) btnClose.onclick = closeCloudModal;
+  const bd = document.getElementById('cloud-modal-backdrop');
+  if (bd) bd.onclick = e => { if (e.target === bd) closeCloudModal(); };
+  const chk = document.getElementById('cm-autosync');
+  if (chk) chk.onchange = () => {
+    const c = getCloudCfg();
+    c.autoSync = chk.checked;
+    saveCloudCfg(c);
+    notify(chk.checked ? 'Auto-Sync 15 detik diaktifkan' : 'Auto-Sync dijeda');
+  };
+  const btnSave = document.getElementById('cm-btn-save-url');
+  if (btnSave) btnSave.onclick = () => {
+    const c = getCloudCfg();
+    const sVal = (document.getElementById('cm-script-url') || {}).value || '';
+    const fVal = (document.getElementById('cm-firebase-url') || {}).value || '';
+    c.scriptUrl = sVal.trim() || DEFAULT_SCRIPT_URL;
+    c.firebaseUrl = fVal.trim();
+    saveCloudCfg(c);
+    SCRIPT_URL = c.scriptUrl;
+    isCloud = /^https:\/\/script\.google\.com\/macros\/s\//.test(SCRIPT_URL);
+    notify('Endpoint sinkronisasi disimpan');
+    pullCloud(true, false);
+  };
+  const btnPull = document.getElementById('cm-btn-pull');
+  if (btnPull) btnPull.onclick = () => pullCloud(true, false);
+  const btnPush = document.getElementById('cm-btn-push');
+  if (btnPush) btnPush.onclick = async () => {
+    await pushCloud({ action: 'saveCfg', cfg });
+    await pushCloud({ action: 'saveRaw', rawAgg, catMap, updatedAt: Date.now() });
+    await pushFirebaseSnapshot();
+    notify('Seluruh data (termasuk RAW) dikirim ke server ☁️');
+  };
+  const btnExp = document.getElementById('cm-btn-export-html');
+  if (btnExp) btnExp.onclick = downloadUpdatedSnapshotHtml;
+})();
+
 applyPageLayout(currentLayout, false);
 loadLocal();
 render();
-// Snapshot export: data MTD sudah di-embed langsung (lihat EMBED_MTD_DATA di atas),
-// jadi auto-sync ke cloud TIDAK dijalankan otomatis agar angka yang tampil selalu
-// konsisten dengan file upload ini. Tombol "Refresh" di toolbar tetap bisa dipakai
-// untuk menarik data terbaru dari cloud secara manual bila dibutuhkan.
-// pullCloud(false);
+initCloudSync();
+pullCloud(false, false);
 
 const isEditingForm = () => {
   if (tab === 'input' || tab === 'master' || tab === 'import') return true;
@@ -4832,17 +6381,23 @@ const isEditingForm = () => {
   return ae && ['INPUT', 'SELECT', 'TEXTAREA'].includes(ae.tagName);
 };
 
-// setInterval(() => {
-//   if (!document.hidden && !isEditingForm()) {
-//     pullCloud(false, true);
-//   }
-// }, 30000);
+setInterval(() => {
+  const cCfg = getCloudCfg();
+  if (cCfg.autoSync && !document.hidden && !isEditingForm()) {
+    pullCloud(false, true);
+  }
+}, 15000);
 
-// document.addEventListener('visibilitychange', () => {
-//   if (!document.hidden && !isEditingForm()) {
-//     pullCloud(false, true);
-//   }
-// });
+document.addEventListener('visibilitychange', () => {
+  const cCfg = getCloudCfg();
+  if (cCfg.autoSync && !document.hidden && !isEditingForm()) {
+    pullCloud(false, true);
+  }
+});
+
+window.addEventListener('online', () => {
+  pullCloud(false, true);
+});
 </script>
 </body>
 </html>
