@@ -1557,6 +1557,8 @@ function saveCloudCfg(next) {
 }
 let SCRIPT_URL = getCloudCfg().scriptUrl;
 let isCloud = /^https:\/\/script\.google\.com\/macros\/s\//.test(SCRIPT_URL);
+let cloudSyncFailStreak = 0;
+const CLOUD_FAIL_LIMIT = 2;
 
 // ===== Data MTD ter-embed (auto-generated dari upload DAILY_MONO_1.xlsx, sheet RAW DATA) =====
 // Berisi master toko/FL + transaksi harian (Okt-5 Des 2026) hasil proses otomatis setara fitur
@@ -1989,6 +1991,7 @@ async function pullCloud(showToast = false, silent = false) {
       if (mergeCloudSnapshot(data)) anyChanged = true;
     }
     if (anyOk) {
+      cloudSyncFailStreak = 0;
       lastSyncAt = nowTime();
       setStatus('Live Sync · ' + lastSyncAt);
       if (typeof setSyncPill === 'function') setSyncPill('on', 'Online · Live');
@@ -1999,6 +2002,11 @@ async function pullCloud(showToast = false, silent = false) {
       if (showToast) notify(anyChanged ? 'Data terbaru tim dimuat ☁️' : 'Data sudah paling baru ☁️');
     }
   } catch (e) {
+    cloudSyncFailStreak++;
+    if (cloudSyncFailStreak >= CLOUD_FAIL_LIMIT) {
+      const c = getCloudCfg();
+      if (c.autoSync) saveCloudCfg({ ...c, autoSync: false });
+    }
     if (!silent) {
       setStatus('Offline / Pakai Cache Lokal');
       if (typeof setSyncPill === 'function') setSyncPill('off', 'Offline (Lokal)');
@@ -2021,7 +2029,6 @@ async function pushFirebaseSnapshot() {
     });
     return res.ok;
   } catch (e) {
-    console.error(e);
     return false;
   }
 }
@@ -2050,7 +2057,6 @@ async function pushCloud(payload) {
     setStatus('Live Sync · ' + lastSyncAt);
     if (typeof setSyncPill === 'function') setSyncPill('on', 'Tersimpan Online');
   } catch (e) {
-    console.error(e);
     setStatus('Tersimpan Lokal (Pending)');
     if (typeof setSyncPill === 'function') setSyncPill('off', 'Pending Lokal');
   } finally {
@@ -2319,11 +2325,13 @@ function renderSummary() {
     const today = todayStr();
     const storeTodayVal = st => sales.reduce((t, s) => (s.storeId === st.id && s.date === today) ? t + (+s.device || 0) + (+s.acc || 0) + (+s.vas || 0) : t, 0);
     let rT = 0, rM = 0, rTg = 0, rE = 0;
+    const belowList = [];
     const rowsHtml = storesF.map(store => {
       const sc = storeScore(store, selectedPeriod);
       const es = live ? storeScore(store, selectedPeriod, pr.days / pr.elapsed) : sc;
       const t = storeTodayVal(store), ach = sc.targetTotal ? sc.actualTotal / sc.targetTotal : 0, estP = sc.targetTotal ? es.actualTotal / sc.targetTotal : 0;
       rT += t; rM += sc.actualTotal; rTg += sc.targetTotal; rE += es.actualTotal;
+      if (estP < 0.8) belowList.push({ name: store.name, estP, gap: Math.max(sc.targetTotal - es.actualTotal, 0) });
       return `<tr>
         <td><b>${esc(store.name)}</b></td>
         <td style="text-align:right"><b style="color:var(--accent)">${fmt(t)}</b></td>
@@ -2342,6 +2350,15 @@ function renderSummary() {
       ${rowsHtml}
       <tr style="background:var(--good-bg,rgba(5,150,105,0.06))"><td><b>TOTAL SEMUA TOKO</b></td><td style="text-align:right"><b>${fmt(rT)}</b></td><td style="text-align:right"><b>${fmt(rM)}</b></td><td style="text-align:right"><b>${fmt(rTg)}</b></td><td style="text-align:right"><b>${pct(totAch)}</b></td><td></td><td></td><td style="text-align:right"><b>${fmt(rE)}</b></td><td style="text-align:right"><b>${pct(totEstP)}</b></td></tr>
     </table></div></div>`;
+
+    if (belowList.length) {
+      html += `<div class="card" style="border:1px solid rgba(220,38,38,0.3);background:rgba(220,38,38,0.06)">
+        <h3 style="color:var(--bad)">🔴 Toko dengan % Estimasi di Bawah 80% — ${belowList.length} Toko</h3>
+        <ul style="margin:6px 0 0;padding-left:18px">
+          ${belowList.map(x => `<li style="color:var(--bad);font-weight:700;margin-bottom:4px">${esc(x.name)} <span style="font-weight:400">— % Estimasi ${pct(x.estP)} · Gap Estimasi ${fmt(x.gap)}</span></li>`).join('')}
+        </ul>
+      </div>`;
+    }
   }
 
   html += `<h3 class="sumh">🏪 Summary per Toko</h3>`;
@@ -6428,7 +6445,8 @@ document.addEventListener('visibilitychange', () => {
 });
 
 window.addEventListener('online', () => {
-  pullCloud(false, true);
+  const cCfg = getCloudCfg();
+  if (cCfg.autoSync) pullCloud(false, true);
 });
 </script>
 </body>
