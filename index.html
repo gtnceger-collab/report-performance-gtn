@@ -2312,6 +2312,38 @@ function renderSummary() {
   html += `<div class="sub" style="margin-top:2px"><span>⏱ Time Gone: <b>${pct(pr.elapsed / pr.days)}</b> (hari ke-${pr.elapsed}/${pr.days}, sisa ${pr.left} hari)</span></div>
   <div class="bar" style="margin-bottom:6px"><div class="fill ${pr.elapsed / pr.days >= 1 ? 'good' : ''}" style="width:${Math.min(pr.elapsed / pr.days, 1) * 100}%"></div></div>`;
 
+  html += `<h3 class="sumh">📋 Tabel Ringkasan Semua Toko</h3>`;
+  if (!storesF.length) {
+    html += `<div class="card muted">Toko tidak ditemukan untuk filter ini.</div>`;
+  } else {
+    const today = todayStr();
+    const storeTodayVal = st => sales.reduce((t, s) => (s.storeId === st.id && s.date === today) ? t + (+s.device || 0) + (+s.acc || 0) + (+s.vas || 0) : t, 0);
+    let rT = 0, rM = 0, rTg = 0, rE = 0;
+    const rowsHtml = storesF.map(store => {
+      const sc = storeScore(store, selectedPeriod);
+      const es = live ? storeScore(store, selectedPeriod, pr.days / pr.elapsed) : sc;
+      const t = storeTodayVal(store), ach = sc.targetTotal ? sc.actualTotal / sc.targetTotal : 0, estP = sc.targetTotal ? es.actualTotal / sc.targetTotal : 0;
+      rT += t; rM += sc.actualTotal; rTg += sc.targetTotal; rE += es.actualTotal;
+      return `<tr>
+        <td><b>${esc(store.name)}</b></td>
+        <td style="text-align:right"><b style="color:var(--accent)">${fmt(t)}</b></td>
+        <td style="text-align:right">${fmt(sc.actualTotal)}</td>
+        <td style="text-align:right;color:var(--accent)">${fmt(sc.targetTotal)}</td>
+        <td style="text-align:right">${pct(ach)}</td>
+        <td style="text-align:right" class="${sc.eligible ? 'good' : 'bad'}">${pct(sc.score)}</td>
+        <td style="text-align:center"><span class="badge ${sc.eligible ? 'good' : 'bad'}">${sc.eligible ? 'ELIGIBLE' : 'NOT ELIGIBLE'}</span></td>
+        <td style="text-align:right;color:var(--good)">${fmt(es.actualTotal)}</td>
+        <td style="text-align:right;color:var(--good)"><b>${pct(estP)}</b></td>
+      </tr>`;
+    }).join('');
+    const totAch = rTg ? rM / rTg : 0, totEstP = rTg ? rE / rTg : 0;
+    html += `<div class="card"><div class="scrollx"><table>
+      <tr><th>Toko</th><th style="text-align:right">Hari Ini</th><th style="text-align:right">MTD EXC</th><th style="text-align:right">Target</th><th style="text-align:right">% Ach</th><th style="text-align:right">Scoring Toko</th><th style="text-align:center">Status</th><th style="text-align:right">Estimasi</th><th style="text-align:right">% Estimasi</th></tr>
+      ${rowsHtml}
+      <tr style="background:var(--good-bg,rgba(5,150,105,0.06))"><td><b>TOTAL SEMUA TOKO</b></td><td style="text-align:right"><b>${fmt(rT)}</b></td><td style="text-align:right"><b>${fmt(rM)}</b></td><td style="text-align:right"><b>${fmt(rTg)}</b></td><td style="text-align:right"><b>${pct(totAch)}</b></td><td></td><td></td><td style="text-align:right"><b>${fmt(rE)}</b></td><td style="text-align:right"><b>${pct(totEstP)}</b></td></tr>
+    </table></div></div>`;
+  }
+
   html += `<h3 class="sumh">🏪 Summary per Toko</h3>`;
   if (!storesF.length) html += `<div class="card muted">Toko tidak ditemukan untuk filter ini.</div>`;
   storesF.forEach(store => {
