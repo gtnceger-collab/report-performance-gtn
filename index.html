@@ -4421,11 +4421,11 @@ function renderBrandFlSubMenu(storesF, staffF, rs, pr, live, locked) {
     out += `<div class="card store ${x.achSum >= 1 && x.targetSum > 0 ? 'ok' : ''}">
       <h3>
         <span>👤 ${esc(x.fl.name)} <span class="muted" style="font-weight:500;font-size:12px">· ${esc(x.storeName)}</span></span>
-        <span class="badge ${x.achSum >= 1 && x.targetSum > 0 ? 'good' : x.achSum >= 0.8 ? 'warn' : 'bad'}">Ach ${pct(x.achSum)} &bull; Rp ${fmt(x.actualSum)} / ${fmt(x.targetSum)}</span>
+        <span class="badge ${x.achSum >= 1 && x.targetSum > 0 ? 'good' : x.achSum >= 0.8 ? 'warn' : 'bad'}">Ach ${pct(x.achSum)} &bull; Est ${x.targetSum ? pct(x.estSum / x.targetSum) : '—'} &bull; Rp ${fmt(x.actualSum)} / ${fmt(x.targetSum)}</span>
       </h3>
       ${barRow('Total Pencapaian FL', x.actualSum, x.targetSum, live ? x.estSum : null)}
       ${activeBrandsForFl.length ? `<div class="scrollx" style="margin-top:8px"><table>
-        <tr><th>Brand</th><th>Target</th><th>Actual MTD</th><th>Unit</th><th>Gap (+/−)</th><th>Ach%</th><th>Estimasi</th></tr>
+        <tr><th>Brand</th><th>Target</th><th>Actual MTD</th><th>Unit</th><th>Gap (+/−)</th><th>Ach%</th><th>Estimasi</th><th>Est. %</th></tr>
         ${activeBrandsForFl.map(c => {
           const b = x.perBrand[c.key];
           const g = b.ac - b.tg;
@@ -4438,8 +4438,10 @@ function renderBrandFlSubMenu(storesF, staffF, rs, pr, live, locked) {
             <td class="${g >= 0 ? 'good' : 'bad'}">${(g >= 0 ? '+' : '−') + fmt(Math.abs(g))}</td>
             <td><span class="badge ${b.ach >= 1 ? 'good' : b.ach >= 0.8 ? 'warn' : 'bad'}">${pct(b.ach)}</span></td>
             <td>${fmt(bEst)}</td>
+            <td>${estBadge(bEst, b.tg)}</td>
           </tr>`;
         }).join('')}
+        ${(() => { const tq = activeBrandsForFl.reduce((t, c) => t + (x.perBrand[c.key].qt || 0), 0), gg = x.actualSum - x.targetSum; return `<tr style="font-weight:800;background:var(--surface-soft)"><td>Total</td><td>${fmt(x.targetSum)}</td><td>${fmt(x.actualSum)}</td><td>${fmt(tq)}</td><td class="${gg >= 0 ? 'good' : 'bad'}">${(gg >= 0 ? '+' : '−') + fmt(Math.abs(gg))}</td><td><span class="badge ${x.achSum >= 1 ? 'good' : x.achSum >= 0.8 ? 'warn' : 'bad'}">${pct(x.achSum)}</span></td><td>${fmt(x.estSum)}</td><td>${estBadge(x.estSum, x.targetSum)}</td></tr>`; })()}
       </table></div>` : `<div class="muted" style="font-size:12.5px">Belum ada target maupun transaksi brand untuk FL ini pada filter yang dipilih.</div>`}
     </div>`;
   });
@@ -4647,7 +4649,7 @@ function renderByBrand() {
     html += `<div class="card store ${ac >= tg && tg > 0 ? 'ok' : ''}">
       <h3>
         <span>${c.icon} ${esc(c.label)}</span>
-        <span class="badge ${ac >= tg && tg > 0 ? 'good' : ach >= 0.8 ? 'warn' : 'bad'}">Ach ${pct(ach)} &bull; ${fmt(qt)} Unit</span>
+        <span class="badge ${ac >= tg && tg > 0 ? 'good' : ach >= 0.8 ? 'warn' : 'bad'}">Ach ${pct(ach)} &bull; Est ${tg ? pct(estAch) : '—'} &bull; ${fmt(qt)} Unit</span>
       </h3>
       ${barRow(`Progress ${c.label}`, ac, tg, live ? es : null)}
       <div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(115px,1fr));margin-top:10px">
@@ -4664,10 +4666,10 @@ function renderByBrand() {
       ${storeBreakdown.length ? `<details open style="margin-top:8px">
         <summary>🏪 Breakdown per Toko — ${esc(c.label)} (${storeBreakdown.length} Toko)</summary>
         <div class="scrollx" style="margin-top:6px"><table>
-          <tr><th>Toko</th><th>Target</th><th>Actual MTD</th><th>Unit</th><th>Gap (+/−)</th><th>Ach%</th></tr>
+          <tr><th>Toko</th><th>Target</th><th>Actual MTD</th><th>Unit</th><th>Gap (+/−)</th><th>Ach%</th><th>Estimasi</th><th>Est. %</th></tr>
           ${storeBreakdown.map(x => {
             const g = x.ac - x.tg;
-            return `<tr><td><b>${esc(x.name)}</b></td><td>${fmt(x.tg)}</td><td>${fmt(x.ac)}</td><td>${fmt(x.qt)}</td><td class="${g >= 0 ? 'good' : 'bad'}">${(g >= 0 ? '+' : '−') + fmt(Math.abs(g))}</td><td><span class="badge ${x.ach >= 1 ? 'good' : x.ach >= 0.8 ? 'warn' : 'bad'}">${pct(x.ach)}</span></td></tr>`;
+            return `<tr><td><b>${esc(x.name)}</b></td><td>${fmt(x.tg)}</td><td>${fmt(x.ac)}</td><td>${fmt(x.qt)}</td><td class="${g >= 0 ? 'good' : 'bad'}">${(g >= 0 ? '+' : '−') + fmt(Math.abs(g))}</td><td><span class="badge ${x.ach >= 1 ? 'good' : x.ach >= 0.8 ? 'warn' : 'bad'}">${pct(x.ach)}</span></td><td>${fmt(estOf(x.ac))}</td><td>${estBadge(estOf(x.ac), x.tg)}</td></tr>`;
           }).join('')}
         </table></div>
       </details>` : ''}
@@ -4675,10 +4677,10 @@ function renderByBrand() {
       ${flRanking.length ? `<details style="margin-top:8px">
         <summary>👤 Ranking Frontliner — ${esc(c.label)} (${flRanking.length} FL)</summary>
         <div class="scrollx" style="margin-top:6px"><table>
-          <tr><th>#</th><th>Frontliner</th><th>Toko</th><th>Target</th><th>Actual MTD</th><th>Unit</th><th>Gap (+/−)</th><th>Ach%</th></tr>
+          <tr><th>#</th><th>Frontliner</th><th>Toko</th><th>Target</th><th>Actual MTD</th><th>Unit</th><th>Gap (+/−)</th><th>Ach%</th><th>Estimasi</th><th>Est. %</th></tr>
           ${flRanking.map((x, idx) => {
             const g = x.ac - x.tg;
-            return `<tr><td>${idx + 1}</td><td><b>${esc(x.name)}</b></td><td class="muted">${esc(x.storeName)}</td><td>${fmt(x.tg)}</td><td>${fmt(x.ac)}</td><td>${fmt(x.qt)}</td><td class="${g >= 0 ? 'good' : 'bad'}">${(g >= 0 ? '+' : '−') + fmt(Math.abs(g))}</td><td><span class="badge ${x.ach >= 1 ? 'good' : x.ach >= 0.8 ? 'warn' : 'bad'}">${pct(x.ach)}</span></td></tr>`;
+            return `<tr><td>${idx + 1}</td><td><b>${esc(x.name)}</b></td><td class="muted">${esc(x.storeName)}</td><td>${fmt(x.tg)}</td><td>${fmt(x.ac)}</td><td>${fmt(x.qt)}</td><td class="${g >= 0 ? 'good' : 'bad'}">${(g >= 0 ? '+' : '−') + fmt(Math.abs(g))}</td><td><span class="badge ${x.ach >= 1 ? 'good' : x.ach >= 0.8 ? 'warn' : 'bad'}">${pct(x.ach)}</span></td><td>${fmt(estOf(x.ac))}</td><td>${estBadge(estOf(x.ac), x.tg)}</td></tr>`;
           }).join('')}
         </table></div>
       </details>` : ''}
@@ -6206,6 +6208,8 @@ function wireStockImport() {
 }
 function renderImport() { return renderStockImport() + renderImportRaw(); }
 function wireImport() { wireImportRaw(); wireStockImport(); }
+
+const estBadge = (est, tg) => tg > 0 ? `<span class="badge ${est >= tg ? 'good' : est >= 0.8 * tg ? 'warn' : 'bad'}">${pct(est / tg)}</span>` : '<span class="muted">—</span>';
 
 function render() {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.t === tab));
