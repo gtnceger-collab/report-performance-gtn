@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>REPORT PERFORMANCE GTN v13</title>
+<title>REPORT PERFORMANCE GTN v14</title>
 <style>
 :root {
   --bg: #f3f5f9;
@@ -1493,6 +1493,7 @@ html[data-theme="dark"] .brand-subtab.active {
     <button type="button" class="tab" data-t="detail">Detail &amp; Grafik</button>
     <button type="button" class="tab" data-t="bybrand">By Brand</button>
     <button type="button" class="tab" data-t="chart">Chart</button>
+    <button type="button" class="tab" data-t="stocksales">Stock &amp; Sales</button>
     <button type="button" class="tab" data-t="import">Impor RAW</button>
     <button type="button" class="tab" data-t="master">Master Data</button>
     <button type="button" class="tab" data-t="hourly">Update 2 Jam</button>
@@ -3396,7 +3397,7 @@ async function impSave() {
   pushSharedDb();
 }
 
-function renderImport() {
+function renderImportRaw() {
   const R = imp && !imp.err ? impBuild() : null, lab = { device: 'Device', acc: 'Accessories', vas: 'VAS', skip: 'Abaikan' };
   let h = `<div class="card big"><h3>📥 Impor RAW POS</h3><div class="sub">Upload export POS (.xlsx / .csv). Angka akhir = Net ÷ pembagi (EXC).</div>
     <div class="row"><div><label>File RAW</label><input type="file" id="im-file" accept=".xlsx,.csv"></div><div><label>Pembagi Net → EXC</label><input type="number" step="0.01" id="im-div" value="${impDiv}"></div></div>
@@ -3422,7 +3423,7 @@ function renderImport() {
   return h;
 }
 
-function wireImport() {
+function wireImportRaw() {
   const g = id => document.getElementById(id);
   if (g('im-file')) g('im-file').onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
@@ -3445,7 +3446,7 @@ function dxRaw(m) {
   if (!rs.length) return '';
   const tot = rs.reduce((t, r) => t + r.v, 0), unit = rs.reduce((t, r) => t + r.q, 0);
   const tb = (t, k) => { const o = {}; rs.forEach(r => { const x = o[r[k]] || (o[r[k]] = { q: 0, v: 0 }); x.q += r.q; x.v += r.v; }); return `<div class="card"><h3>${t}</h3><div class="scrollx"><table><tr><th>Nama</th><th>Unit</th><th>Sales EXC</th><th>%</th></tr>${Object.entries(o).sort((a, b) => b[1].v - a[1].v).map(([n, x]) => `<tr><td>${esc(n)}</td><td>${fmt(x.q)}</td><td>${fmt(x.v)}</td><td>${pct(tot ? x.v / tot : 0)}</td></tr>`).join('')}</table></div></div>`; };
-  return `<div class="sub" style="margin-top:12px"><span>📦 Data RAW: ${fmt(unit)} unit · Rp ${fmt(tot)} EXC (tersimpan di HP ini)</span></div><div class="two">${tb('Per Kategori', 'c')}${tb('Per Brand', 'b')}</div>`;
+  return `<div class="sub" style="margin-top:12px"><span>📦 Data RAW: ${fmt(unit)} unit · Rp ${fmt(tot)} EXC (tersimpan di HP ini)</span></div><div class="two">${tb('Per Kategori', 'c')}${tb('Per Brand', 'b')}</div>${tb('Produk yang Dijual', 'n')}`;
 }
 
 function renderGStoreOptions() {
@@ -5889,6 +5890,242 @@ function wireChartTab() {
   if (c2 && bundle.conf2) chartInst2 = new Chart(c2.getContext('2d'), bundle.conf2);
 }
 
+// ===== Stock & Sales (menu baru) + Impor Stok =====
+const STOCK_KEY = 'gtn_stock_v1', WHMAP_KEY = 'gtn_stock_whmap_v1', SS_CFG_KEY = 'gtn_ss_cfg_v1';
+const EMBED_STOCK = {"asOf": "2026-12-13", "file": "stock_quant_export - 2026-12-13.xlsx", "rows": [{"w": "SEP CEGER", "k": "EV-G33ACHBK", "n": "Evolt Gan 33W Adapter Super Fast Charging Black", "c": "ACC / ELECTRICAL", "b": "EVOLT", "q": 8}, {"w": "SEP CEGER", "k": "EF-XA546CBEGWW", "n": "Samsung A54_5G Strap Cover Black", "c": "ACC / CASE", "b": "SAMSUNG", "q": 4}, {"w": "SEP CEGER", "k": "EF-OA346TBEGWW", "n": "Samsung A34_5G Card Slot Cover Black", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-OA346TGEGWW", "n": "Samsung A34_5G Card Slot Cover Green", "c": "ACC / CASE", "b": "SAMSUNG", "q": 6}, {"w": "SEP CEGER", "k": "EF-PA546TBEGWW", "n": "Samsung A54_5G Silicone Cover_JDM Black", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "GP-FPA346VAATW", "n": "Samsung A34 5G Clear Cover JDM - None ", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-OF94PCUEGWW", "n": "Samsung Fold 5 Slim S Pen Case Beige", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-OA346TBEGWW-I", "n": "Samsung A34 5G Card Slot Cover JDM BLACK", "c": "ACC / CASE", "b": "SAMSUNG", "q": 5}, {"w": "SEP CEGER", "k": "GP-TOF731SBFNW", "n": "SAMSUNG ZFlip5_Flipcard_SKZOO_CD ", "c": "ACC / GIFT", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-ZF731CTEGWW", "n": "Samsung Flip 5 Flipsuit Case", "c": "ACC / CASE", "b": "SAMSUNG", "q": 3}, {"w": "SEP CEGER", "k": "EF-PF731TNEGWW", "n": "Samsung Flip 5 Silicone Case W/Ring Dark Blue", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-XF731CTEGWW", "n": "Samsung Flip 5 Clear Gadget Case", "c": "ACC / CASE", "b": "SAMSUNG", "q": 3}, {"w": "SEP CEGER", "k": "EF-GS928CEEGWW", "n": "Samsung Samsung S24 Ultra Standing Grip Case DARK VIOLET", "c": "ACC / CASE", "b": "SAMSUNG", "q": 4}, {"w": "SEP CEGER", "k": "EF-XS928CTEGWW", "n": "Samsung S24 Ultra Clear Gadget Case Transparant", "c": "ACC / CASE", "b": "SAMSUNG", "q": 4}, {"w": "SEP CEGER", "k": "DEMO-SM-R390NZAAXSE", "n": "DEMO FIT3 BLUETOOTH-GRAY", "c": "DEVICE / DEMO WEARABLE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "GP-FPS928HCAVW", "n": "Samsung S24 Ultra Leather Case Dark Violet", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "GP-FPS928SAATW", "n": "Samsung S24 Ultra Clear Case Dark Violet", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "GP-FPS928SACJW", "n": "Samsung S24 Ultra Shield Case LIGHT GRAY", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "EF-PS928TWEGWW", "n": "Samsung S24 Ultra Silicone Case White", "c": "ACC / CASE", "b": "SAMSUNG", "q": 3}, {"w": "SEP CEGER", "k": "EF-PS928TYEGWW", "n": "Samsung S24 Ultra Silicone Case Yellow", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "8994448450003-ACM", "n": "ACMIC DIGIMAX-10 Black", "c": "ACC / ELECTRICAL", "b": "ACMIC", "q": 3}, {"w": "SEP CEGER", "k": "EF-MS928CWEGWW", "n": "Samsung S24 Ultra Suit Case White", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-MS928CYEGWW", "n": "Samsung S24 Ultra Suit Case Yellow", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "EF-PS928TGEGWW", "n": "Samsung S24 Ultra Silicone Case Light Green", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "EF-XS926CTEGWW", "n": "Samsung S24 Plus Clear Gadget Case Transparant", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "EF-ZS926CGEGWW", "n": "Samsung S24 Plus Smart View Wallet Case Light Green", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "EF-ZS926CVEGWW", "n": "Samsung S24 Plus Smart View Wallet Case Violet", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "GP-FPS928HCAAW", "n": "Samsung S24 Ultra Leather Case Taupe", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "EF-OF94KKBEGWW", "n": "Samsung Fold 5 Note Package Black", "c": "ACC / CASE", "b": "SAMSUNG", "q": 7}, {"w": "SEP CEGER", "k": "8994448451208-ACM", "n": "ACMIC DIGIBAG", "c": "ACC / OTHERS", "b": "ACMIC", "q": 1}, {"w": "SEP CEGER", "k": "EF-OA356TBEGWW", "n": "Samsung A35 Card Slot Case Black", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "EF-OA356TMEGWW", "n": "Samsung A35 Card Slot Case Light Green", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "3100018815850", "n": "Medpoin Cleaning Wipes Pre-Moistened Lens & Screen", "c": "ACC / UNIVERSAL", "b": "MEDPOIN", "q": 11}, {"w": "SEP CEGER", "k": "EF-BX810PWEGWW-I", "n": "Samsung Tab S9+ Smart Book Cover WHITE", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-ZA346CBEGWW", "n": "Samsung A34_5G Smart View Wallet Cover Black", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "GP-TOF731SBDLW", "n": "SAMSUNG ZFlip5_Flipcard_Smiley BLUE", "c": "ACC / GIFT", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-MF956TWEGWW", "n": "SAMSUNG Fold6 Silicone Case White", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-PF741TJEGWW", "n": "Flip6 Silicone Case Gray", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "EF-PF741TLEGWW", "n": "Samsung Flip6 Silicone Case BLUE", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-PF741TNEGWW", "n": "Flip6 Silicone Case Dark Blue", "c": "ACC / CASE", "b": "SAMSUNG", "q": 4}, {"w": "SEP CEGER", "k": "EF-PF741TYEGWW", "n": "Samsung Flip6 Silicone Case YELLOW", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-VF741PJEGWW", "n": "Samsung Flip6 Kindsuit Case GRAY", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-VF741PMEGWW", "n": "Samsung Flip6 Kindsuit Case LIGHT GREEN", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-VF741PYEGWW", "n": "Samsung Flip6 Kindsuit Case YELLOW", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-ZF741CTEGWW", "n": "Flip6 Flipsuit Case Clear", "c": "ACC / CASE", "b": "SAMSUNG", "q": 3}, {"w": "SEP CEGER", "k": "EF-ZF741CWEGWW", "n": "Flip6 Flipsuit Case White", "c": "ACC / CASE", "b": "SAMSUNG", "q": 3}, {"w": "SEP CEGER", "k": "SKU-RISE-1", "n": "Perdana Prepaid Telkomsel Year", "c": "PROVIDER / PREPAID", "b": "TELKOMSEL", "q": 10}, {"w": "SEP CEGER", "k": "EF-PA356TBEGWW", "n": "Samsung A35 Silicone Case Black", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "EF-PA356TLEGWW", "n": "Samsung A35 Silicone Case Blue", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "EF-PS928TEEGWW", "n": "Samsung S24 Ultra Silicone Case Dark Violet", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-ZS721CBEGWW", "n": "Samsung S24 FE Wallet Case Black", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EP-TA800NWEGWW-I", "n": "[BUNDLING/NON BUYABLE] Travel Adapter_25W WHITE", "c": "ACC / GIFT", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "DEMO-SM-S931BLBCXID", "n": "DEMO Galaxy S25 12GB_256GB-ICYBLUE", "c": "DEVICE / DEMO DEVICE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "DEMO-SM-S938BZBBXID", "n": "DEMO Galaxy S25 Ultra 12GB_256GB-TITANIUM SILVERBLUE", "c": "DEVICE / DEMO DEVICE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-VS931PJEGWW", "n": "Samsung Samsung S25 Kindsuit Case GRAY", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-GS936CWEGWW", "n": "Samsung Samsung S25 Plus Standing Grip Case WHITE", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "EF-PS936CBEGWW", "n": "Samsung Samsung S25 Plus Silicone Case BLACK", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-PS936CLEGWW", "n": "Samsung Samsung S25 Plus Silicone Case BLUE", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-VS931PFEGWW", "n": "Samsung Samsung S25 Kindsuit Case GOLD", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-VS931PLEGWW", "n": "Samsung Samsung S25 Kindsuit Case BLUE", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-VS938PFEGWW", "n": "Samsung S25 Ultra Kindsuit Case GOLD", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-UA566CTEGWW", "n": "Samsung Samsung A56 Screen Protector ", "c": "ACC / SCREEN PROTECTOR", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-PA556TLEGWW", "n": "Samsung A55 Silicone Case Blue", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "DEMO-SM-L320NZS1XSE", "n": "DEMO Galaxy Watch 8 40mm-SILVER", "c": "DEVICE / DEMO WEARABLE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-AF966CTEGWW", "n": "Samsung Fold 7 Clear Case", "c": "ACC / CASE", "b": "SAMSUNG", "q": 3}, {"w": "SEP CEGER", "k": "EF-MF966CBEGWW", "n": "Samsung Fold 7 Silicone Case Black", "c": "ACC / CASE", "b": "SAMSUNG", "q": 3}, {"w": "SEP CEGER", "k": "EF-QF966CTEGWW", "n": "Samsung Fold 7 Clear Grip Case", "c": "ACC / CASE", "b": "SAMSUNG", "q": 4}, {"w": "SEP CEGER", "k": "EF-XF966SBEGWW", "n": "Samsung Fold 7 Carbon Shield Case Black", "c": "ACC / CASE", "b": "SAMSUNG", "q": 7}, {"w": "SEP CEGER", "k": "SM-R630NZAAXSE", "n": "Galaxy Buds3 Pro Silver", "c": "DEVICE / WEARABLE", "b": "SAMSUNG", "q": 5}, {"w": "SEP CEGER", "k": "DEMO-SM-R410NZKAXSE", "n": "DEMO Galaxy Buds Core-Black", "c": "DEVICE / DEMO WEARABLE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-PF766TMEGWW", "n": "Samsung Flip 7 Ring Silicone Case Light Green", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-RS938CBEGWW", "n": "Samsung Samsung S25 Ultra Rugged Case BLACK", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "DEMO-SM-A075FZGDXID", "n": "DEMO Galaxy A07 4GB_64GB-Green", "c": "DEVICE / DEMO DEVICE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "DEMO-SM-A176BZBKXID", "n": "DEMO Galaxy A17 5G 8GB_256GB -BLUE", "c": "DEVICE / DEMO DEVICE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "DEMO-SM-R420NZKAXSE", "n": "DEMO Buds3 FE - BLACK", "c": "DEVICE / DEMO WEARABLE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "SM-R530NZAAXSE", "n": "Galaxy Buds3 Silver", "c": "DEVICE / WEARABLE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "DEMO-SM-X400NZRAXID", "n": "DEMO Galaxy Tab S10 Lite 5G 6GB_128GB-RED", "c": "DEVICE / DEMO DEVICE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "DEMO-SM-A175FZADXID", "n": "DEMO Galaxy A17 8GB_128GB-GRAY", "c": "DEVICE / DEMO DEVICE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "DEMO-SM-X730NZAEXID", "n": "DEMO Galaxy Tab S11 WIFI 12GB_256GB-GRAY", "c": "DEVICE / DEMO DEVICE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-DX825UBEGWW", "n": "SAMSUNG Tab S10+ (AI) Book Cover Keyboard", "c": "ACC / CASE", "b": "SAMSUNG", "q": 3}, {"w": "SEP CEGER", "k": "DEMO-EF-DX730UBEGWW", "n": "DEMO Keyboard Tab-S11 Case", "c": "ACC / DEMO ACCY", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "DEMO-SM-X133NZAAXID", "n": "DEMO Galaxy Tab A11 WIFI 4GB_64GB-Gray", "c": "DEVICE / DEMO DEVICE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-QS731CTEGWW", "n": "S25 FE Clear Case NONE", "c": "ACC / CASE", "b": "SAMSUNG", "q": 4}, {"w": "SEP CEGER", "k": "EF-DX930UBEGWW", "n": "Tab S11 Ultra (AI) Book Cover Keyboard Black", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "GP-FFF766YCATW", "n": "ZFlip7 Clear Magnet Case NONE", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "RPM24001", "n": "REDIGO Protect Machine ", "c": "ACC / SCREEN PROTECTOR", "b": "REDIGO", "q": 1}, {"w": "SEP CEGER", "k": "RPSC24002", "n": "REDIGO Protect Anti Blue Light", "c": "ACC / SCREEN PROTECTOR", "b": "REDIGO", "q": 7}, {"w": "SEP CEGER", "k": "RPSC24003", "n": "REDIGO Protect Anti Glare", "c": "ACC / SCREEN PROTECTOR", "b": "REDIGO", "q": 7}, {"w": "SEP CEGER", "k": "SM-R420NZAAXSE", "n": "Samsung Galaxy Buds3 FE GRAY", "c": "DEVICE / WEARABLE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "SM-R420NZKAXSE", "n": "Samsung Galaxy Buds3 FE BLACK", "c": "DEVICE / WEARABLE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "8202410050817-F", "n": "FORTEGIE FTG nanometer tempered for Samsung Galaxy Ultra S25 Clear ", "c": "ACC / SCREEN PROTECTOR", "b": "FORTEGIE", "q": 4}, {"w": "SEP CEGER", "k": "SM-L500NZWAXSE", "n": "Samsung Galaxy Watch8 Classic - 46mm WHITE", "c": "DEVICE / WEARABLE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "8202601270963-F", "n": "FORTEGIE FTG nanometer tempered for Samsung Galaxy S26 Ultra Clear ", "c": "ACC / SCREEN PROTECTOR", "b": "FORTEGIE", "q": 4}, {"w": "SEP CEGER", "k": "DEMO-SM-S942BLBCXID", "n": "DEMOGalaxy S26 Base 12GB_256GB-SKY BLUE", "c": "DEVICE / DEMO DEVICE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "DEMO-SM-S948BZVBXID", "n": "DEMOGalaxy S26 Ultra 12GB_256GB-COBALT VIOLET", "c": "DEVICE / DEMO DEVICE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "DEMO-SM-R540NZKAXSE", "n": "DEMO Galaxy Buds 4-BLACK", "c": "DEVICE / DEMO WEARABLE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "DEMO-SM-R640NZWAXSE", "n": "DEMO Galaxy Buds 4 Pro-WHITE", "c": "DEVICE / DEMO WEARABLE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "8202601270949-F", "n": "FORTEGIE FTG nanometer tempered for Samsung Galaxy S26 Clear ", "c": "ACC / SCREEN PROTECTOR", "b": "FORTEGIE", "q": 1}, {"w": "SEP CEGER", "k": "EF-ES948CJEGWW", "n": "S26 Ultra Silicone Magnet Case GRAY", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "EF-ES948CLEGWW", "n": "S26 Ultra Silicone Magnet Case LIGHT BLUE", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "EF-ES948COEGWW", "n": "S26 Ultra Silicone Magnet Case CORAL RED", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "EF-ES948CVEGWW", "n": "S26 Ultra Silicone Magnet Case BLUE VIOLET", "c": "ACC / CASE", "b": "SAMSUNG", "q": 3}, {"w": "SEP CEGER", "k": "EF-RS948CBEGWW", "n": "S26 Ultra Rugged Magnet Case BLACK", "c": "ACC / CASE", "b": "SAMSUNG", "q": 3}, {"w": "SEP CEGER", "k": "EF-SS948CJEGWW", "n": "S26 Ultra Slim Magnet Case GRAY", "c": "ACC / CASE", "b": "SAMSUNG", "q": 3}, {"w": "SEP CEGER", "k": "EF-SS948CLEGWW", "n": "S26 Ultra Slim Magnet Case LIGHT BLUE", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-SS948CVEGWW", "n": "S26 Ultra Slim Magnet Case LIGHT VIOLET", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "RPSC24004", "n": "REDIGO Protect Premium", "c": "ACC / SCREEN PROTECTOR", "b": "REDIGO", "q": 5}, {"w": "SEP CEGER", "k": "PU-SM-S942BZKQXID", "n": "PU-SAMSUNG Galaxy S26 Base 12 GB+512 GB BLACK", "c": "DEVICE / HP", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "PU-SM-S947BZKCXID", "n": "PU-SAMSUNG Galaxy S26 Plus 12 GB+512 GB BLACK", "c": "DEVICE / HP", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "PU-SM-S948BZKCXID", "n": "PU-SAMSUNG Galaxy S26 ULTRA 12 GB+512 GB BLACK", "c": "DEVICE / HP", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "DEMO-SM-A376BLVSXID", "n": "DEMO Galaxy-A37 5G 8GB_128GB-LIGHT VIOLET", "c": "DEVICE / DEMO DEVICE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "DEMO-SM-A576BDBQXID", "n": "DEMO Galaxy-A57 5G 8GB_128GB-DARK BLUE", "c": "DEVICE / DEMO DEVICE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "SM-R640NZKAXSE", "n": "SAMSUNG Galaxy Buds4 Pro BLACK", "c": "DEVICE / WEARABLE", "b": "SAMSUNG", "q": 6}, {"w": "SEP CEGER", "k": "8202602111098-F", "n": "Fortegie Royal Protector For Samsung Galaxy A37 & A57 ", "c": "ACC / SCREEN PROTECTOR", "b": "FORTEGIE", "q": 7}, {"w": "SEP CEGER", "k": "FOC-GP-FPR640HICJW", "n": "FOC Case Samsung Galaxy Buds4-Pro ", "c": "ACC / GIFT", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "SM-X406BZAAXID", "n": "Samsung Galaxy Tab S10 Lite 6GB+128GB GRAY", "c": "DEVICE / TABLET", "b": "SAMSUNG", "q": 5}, {"w": "SEP CEGER", "k": "GP-FPS948PGAJW", "n": "S26 Ultra Capella Magnet Case Spigen FROST BLACK", "c": "ACC / CASE", "b": "SAMSUNG", "q": 5}, {"w": "SEP CEGER", "k": "EF-CS948CTEGWW", "n": "S26 Ultra Clear Magnet Case ", "c": "ACC / CASE", "b": "SAMSUNG", "q": 7}, {"w": "SEP CEGER", "k": "EF-SS948CBEGWW", "n": "S26 Ultra Slim Magnet Case BLACK", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "EB-P3400XUEGID", "n": "Samsung Powerbank 10000mAh 25W (2023) Beige", "c": "ACC / ELECTRICAL", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "GP-FBX236AEABW-I", "n": "Trifold Book Cover Tab A11+ ", "c": "ACC / GIFT", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "SM-X236BZAAXID", "n": "SAMSUNG Galaxy Tab A11 Plus 6GB_128GB (With Trifold) Gray", "c": "DEVICE / TABLET", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "MKTG-FREE_POUCH-JARING", "n": "Free Pouch Jaring MultiColor", "c": "ACC / GIFT", "b": "OTHERS", "q": 15}, {"w": "SEP CEGER", "k": "EF-OA176TBEGWW", "n": "SAMSUNG A17 5G Card Slot Case Black", "c": "ACC / CASE", "b": "SAMSUNG", "q": 5}, {"w": "SEP CEGER", "k": "EP-T2510NWEGWW-I-SM-X135GZAAXID", "n": "SAMSUNG (BUNDLING) TA 25 WATT Galaxy-Tab A11 4GB_64GB", "c": "ACC / GIFT", "b": "SAMSUNG", "q": 7}, {"w": "SEP CEGER", "k": "SM-X135GZAAXID", "n": "Samsung Galaxy Tab A11 4+64GB Gray", "c": "DEVICE / TABLET", "b": "SAMSUNG", "q": 7}, {"w": "SEP CEGER", "k": "EF-ES942COEGWW", "n": "S26 Silicone Magnet Case CORAL RED", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-ES948CBEGWW", "n": "S26 Ultra Silicone Magnet Case BLACK", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-KS948SNEGWW", "n": "SAMSUNG S26 Ultra Carbon Magnet Case BLACK", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "EF-SS947CLEGWW", "n": "S26+ Slim Magnet Case LIGHT BLUE", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "SM-S942BZKQXID", "n": "SAMSUNG Galaxy S26 Base 12GB/512GB BLACK", "c": "DEVICE / HP", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "SM-S942BZWQXID", "n": "SAMSUNG Galaxy S26 Base 12GB/512GB WHITE", "c": "DEVICE / HP", "b": "SAMSUNG", "q": 4}, {"w": "SEP CEGER", "k": "SM-L330NDAAXSE", "n": "Samsung Galaxy Watch8 - 44mm DARK GRAY", "c": "DEVICE / WEARABLE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EV-CMSMA37CL", "n": "EVOLT Clear Cover Samsung A37 Clear", "c": "ACC / CASE", "b": "EVOLT", "q": 5}, {"w": "SEP CEGER", "k": "EV-CMSMA57CL", "n": "EVOLT Clear Cover Samsung A57 Clear", "c": "ACC / CASE", "b": "EVOLT", "q": 4}, {"w": "SEP CEGER", "k": "EV-TGSMA37PRV", "n": "EVOLT Tempered Glass Privacy Samsung A37", "c": "ACC / SCREEN PROTECTOR", "b": "EVOLT", "q": 5}, {"w": "SEP CEGER", "k": "EV-TGSMA57PRV", "n": "EVOLT Tempered Glass Privacy Samsung A57", "c": "ACC / SCREEN PROTECTOR", "b": "EVOLT", "q": 4}, {"w": "SEP CEGER", "k": "DEMO-SM-A276BZBDXID", "n": "DEMO Galaxy A27 5G 6GB_128GB-BLUE", "c": "DEVICE / DEMO DEVICE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "DEMO-SM-F971BLVDXID", "n": "DEMO Samsung Galaxy Z Fold8 12GB_256GB FOLD LAVENDER", "c": "DEVICE / DEMO DEVICE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "DEMO-SM-F776BLIAXID", "n": "DEMO Samsung Galaxy Z Flip8 12GB_256GB FLIP PINK", "c": "DEVICE / DEMO DEVICE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "DEMO-SM-L340NZE1XSE", "n": "DEMO Watch9 40mm-BEIGE", "c": "DEVICE / DEMO WEARABLE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "DEMO-SM-L710NZS1XSE", "n": "DEMO Watch Ultra2-SILVER", "c": "DEVICE / DEMO WEARABLE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-EF776CBEGWW", "n": "SAMSUNG Galaxy Z Flip 8 Silicone Ring Magnet Black", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "EF-EF776CGEGWW", "n": "SAMSUNG Galaxy Z Flip 8 Silicone Ring Magnet Green", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-EF971CBEGWW", "n": "SAMSUNG Galaxy Z Fold 8 Silicone Magnet Black", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-EF976CBEGWW", "n": "SAMSUNG Galaxy Z Fold Ultra 8 Silicone Magnet Case Black", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "EF-EF976CGEGWW", "n": "SAMSUNG Galaxy Z Fold Ultra 8 Silicone Magnet Case Green", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-KF976SBEGWW", "n": "SAMSUNG Galaxy Z Fold Ultra 8 Carbon Magnet Black", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "EF-KF976SNEGWW", "n": "SAMSUNG Galaxy Z Fold Ultra 8 Carbon Magnet Navy", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-XF976SBEGWW", "n": "SAMSUNG Galaxy Z Fold Ultra 8 Carbon Standing Black", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "GP-FFF976YCATW", "n": "SAMSUNG Galaxy Z Fold Ultra 8 Hinge Protection Magnet Case Transparent", "c": "ACC / CASE", "b": "SAMSUNG", "q": 3}, {"w": "SEP CEGER", "k": "GP-FPF776YCBBW", "n": "SAMSUNG Galaxy Z Flip 8 Hybrid Shield Magnet Case Black", "c": "ACC / CASE", "b": "SAMSUNG", "q": 4}, {"w": "SEP CEGER", "k": "GP-FPF971HIDSW", "n": "SAMSUNG Galaxy Z Fold 8 Mirror Magnet Case(Mirror) Silver", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "EP-T2510NBEGWW", "n": "Samsung Travel Adapter Type C - 25W Black", "c": "ACC / ELECTRICAL", "b": "SAMSUNG", "q": 17}, {"w": "SEP CEGER", "k": "GP-FFF971YCATW", "n": "SAMSUNG Galaxy Z Fold 8 Hinge Protection Magnet Case Transparent", "c": "ACC / CASE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "GP-FPF976YCBBW", "n": "SAMSUNG Galaxy Z Fold Ultra 8 Hybrid Shield Magnet Case Black", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "EF-QS948CTEGWW", "n": "S26 Ultra Clear Case ", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "EF-US948CTEGWW", "n": "S26 Ultra Anti-reflecting Film ", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "SM-R410NZKAXSE", "n": "SAMSUNG Galaxy Buds Core Black", "c": "DEVICE / WEARABLE", "b": "SAMSUNG", "q": 20}, {"w": "SEP CEGER", "k": "GP-FBX236AEABW-I-SM-X230NZAAXID", "n": "SAMSUNG (BUNDLING) Trifold Book Cover Tab A11+ Galaxy Tab A11 Plus (WIFI) 6GB_128GB", "c": "ACC / GIFT", "b": "SAMSUNG", "q": 3}, {"w": "SEP CEGER", "k": "SM-X230NZAAXID", "n": "Galaxy Tab A11 Plus (WIFI) 6GB_128GB GRAY", "c": "DEVICE / TABLET", "b": "SAMSUNG", "q": 3}, {"w": "SEP CEGER", "k": "SM-L710NZSAXSE", "n": "SAMSUNG Galaxy Watch Ultra2 Silver", "c": "DEVICE / WEARABLE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "DEMO-SM-S741BLGBXID", "n": "DEMO SAMSUNG Galaxy S26 FE 8 GB+128 GB PISTACHIO", "c": "DEVICE / DEMO DEVICE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "SM-R410NZWAXSE", "n": "SAMSUNG Galaxy Buds Core White", "c": "DEVICE / WEARABLE", "b": "SAMSUNG", "q": 3}, {"w": "SEP CEGER", "k": "SM-S741BZKCXID", "n": "SAMSUNG Galaxy S26 FE 8GB+256GB Graphite", "c": "DEVICE / HP", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "MKTG-FREE_POUCH-JELLY", "n": "Free Pouch Jelly MultiColor", "c": "ACC / GIFT", "b": "OTHERS", "q": 41}, {"w": "SEP CEGER", "k": "DEMO-SM-A085FDBDXID", "n": "DEMO SAMSUNG Galaxy A08 LTE 4GB+64GB Dark Blue", "c": "DEVICE / DEMO DEVICE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "8202607111239-F", "n": "FORTEGIE Ftg Nanometer Tempered For Samsung Galaxy A07/A08 Clear", "c": "ACC / SCREEN PROTECTOR", "b": "FORTEGIE", "q": 3}, {"w": "SEP CEGER", "k": "B2B-SM-F976BZKDXID", "n": "Galaxy Z Fold8 Ultra 12GB+256GB Graphite", "c": "DEVICE / HP", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "B2B-SM-F976BZVDXID", "n": "Galaxy Z Fold8 Ultra 12GB+256GB Violet Shadow", "c": "DEVICE / HP", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "B2B-SM-F976BZWDXID", "n": "Galaxy Z Fold8 Ultra 12GB+256GB Cream", "c": "DEVICE / HP", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "SM-X946BZADXID", "n": "SAMSUNG Galaxy Tab S12 Ultra 12GB+256GB Gray", "c": "DEVICE / TABLET", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "SM-X846BZADXID", "n": "SAMSUNG Galaxy Tab S12+ 12GB+256GB Gray", "c": "DEVICE / TABLET", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "GP-FPA085AEBTW-SM-A085FZSDXID-SP", "n": "(BUNDLING) Clear Case Bundling Galaxy A08 LTE 4GB+64GB Silver", "c": "ACC / GIFT", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "GP-OEU025RLLWW-SM-A085FZSDXID-SP", "n": "(BUNDLING) Earphone Cable Bundling Galaxy A08 LTE 4GB+64GB Silver", "c": "ACC / GIFT", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "GP-PTU024SOAWW-SM-A085FZSDXID-SP", "n": "(BUNDLING) TA 25 WATT Bundling Galaxy A08 LTE 4GB+64GB Silver", "c": "ACC / GIFT", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "SM-A085FZSDXID-SP", "n": "SAMSUNG Galaxy A08 LTE 4 GB+64 GB Silver", "c": "DEVICE / HP", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "GP-FPA085AEBTW-SM-A085FZGDXID-SP", "n": "(BUNDLING) Clear Case Bundling Galaxy A08 LTE 4GB+64GB Green", "c": "ACC / GIFT", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "GP-OEU025RLLWW-SM-A085FZGDXID-SP", "n": "(BUNDLING) Earphone Cable Bundling Galaxy A08 LTE 4GB+64GB Green", "c": "ACC / GIFT", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "GP-PTU024SOAWW-SM-A085FZGDXID-SP", "n": "(BUNDLING) TA 25 WATT Bundling Galaxy A08 LTE 4GB+64GB Green", "c": "ACC / GIFT", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "SM-A085FZGDXID-SP", "n": "SAMSUNG Galaxy A08 LTE 4 GB+64 GB Green", "c": "DEVICE / HP", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "3100018815890-M", "n": "Medpoin Cleaning Wipes Pre-Moistened Lens & Screen (S) ", "c": "ACC / UNIVERSAL", "b": "MEDPOIN", "q": 15}, {"w": "SEP CEGER", "k": "DEMO-SM-A185GZSKXID", "n": "DEMO SAMSUNG Galaxy A18 LTE 4GB+128GB Silver", "c": "DEVICE / DEMO DEVICE", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "GP-PTU024SOAWW-I-SM-A085FDBDXID", "n": "(BUNDLING) TA 25 WATT Bundling Galaxy A08 LTE 4GB+64GB Dark Blue", "c": "ACC / GIFT", "b": "SAMSUNG", "q": 3}, {"w": "SEP CEGER", "k": "SM-A085FDBDXID", "n": "SAMSUNG Galaxy A08 LTE 4GB+64GB Dark Blue", "c": "DEVICE / HP", "b": "SAMSUNG", "q": 3}, {"w": "SEP CEGER", "k": "GP-PTU024DYQWQ-I-SM-A185GZKMXID", "n": "(BUNDLING) TA 25 WATT Bundling Galaxy A18 LTE 8GB+128GB Black", "c": "ACC / GIFT", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "SM-A185GZKMXID", "n": "SAMSUNG Galaxy A18 LTE 8GB+128GB Black", "c": "DEVICE / HP", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "GP-PTU024SOAWW-I-SM-A085FZGDXID", "n": "(BUNDLING) TA 25 WATT Bundling Galaxy A08 LTE 4GB+64GB Green", "c": "ACC / GIFT", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "SM-A085FZGDXID", "n": "SAMSUNG Galaxy A08 LTE 4GB+64GB Green", "c": "DEVICE / HP", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "EF-CS741CTEGWW", "n": "SAMSUNG S26 FE Clear Magnet Case Transparency", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "EF-ES741CBEGWW", "n": "SAMSUNG S26 FE Silicone Magnet Case Black", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "EF-ES741CLEGWW", "n": "SAMSUNG S26 FE Silicone Magnet Case Blue Violet", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "EF-QA276CTEGWW", "n": "SAMSUNG A27 Clear Case", "c": "ACC / CASE", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "GP-FPF971BSBBW", "n": "SAMSUNG Galaxy Z Fold 8 Hybrid Shield Magnet Case Black", "c": "ACC / CASE", "b": "SAMSUNG", "q": 3}, {"w": "SEP CEGER", "k": "8202602111159-F", "n": "FORTEGIE Ftg Nanometer Tempered For Samsung Fold Ultra Privacy Anti Spy", "c": "ACC / SCREEN PROTECTOR", "b": "FORTEGIE", "q": 4}, {"w": "SEP CEGER", "k": "8202602111166-F", "n": "FORTEGIE Ftg Nanometer Tempered For Samsung Fold Wide Privacy Anti Spy", "c": "ACC / SCREEN PROTECTOR", "b": "FORTEGIE", "q": 4}, {"w": "SEP CEGER", "k": "8202607111246-F", "n": "FORTEGIE Ftg Nanometer Tempered For Samsung Galaxy A17 Clear", "c": "ACC / SCREEN PROTECTOR", "b": "FORTEGIE", "q": 1}, {"w": "SEP CEGER", "k": "EP-T2510NWEGWW-I-SM-X133NZAAXID", "n": "SAMSUNG (BUNDLING) TA 25 WATT Galaxy-Tab A11 WIFI 4GB_64GB", "c": "ACC / GIFT", "b": "SAMSUNG", "q": 11}, {"w": "SEP CEGER", "k": "SM-X133NZAAXID", "n": "Samsung Galaxy Tab A11 WIFI 4+64GB Gray", "c": "DEVICE / TABLET", "b": "SAMSUNG", "q": 11}, {"w": "SEP CEGER", "k": "EB-U2500XJEGID", "n": "SAMSUNG Magnetic Wireless Battery Pack 2025 GRAY", "c": "ACC / ELECTRICAL", "b": "SAMSUNG", "q": 5}, {"w": "SEP CEGER", "k": "EP-L4020NBEGWW", "n": "Car Charger (40W Dual)_L4020", "c": "ACC / ELECTRICAL", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "EP-T4511XBEGWW", "n": "Travel Adapter (45W) With Cable - Type C ", "c": "ACC / ELECTRICAL", "b": "SAMSUNG", "q": 21}, {"w": "SEP CEGER", "k": "EP-T6010NBEGWW", "n": "Travel Adapter (60W) Without Cable Type C Black", "c": "ACC / ELECTRICAL", "b": "SAMSUNG", "q": 3}, {"w": "SEP CEGER", "k": "EP-T6530NBEGWW", "n": "SAMSUNG Travel Adapter (65W) Without Cable Type C BLACK", "c": "ACC / ELECTRICAL", "b": "SAMSUNG", "q": 5}, {"w": "SEP CEGER", "k": "RPSC24001", "n": "REDIGO Protect Basic", "c": "ACC / SCREEN PROTECTOR", "b": "REDIGO", "q": 19}, {"w": "SEP CEGER", "k": "RPSC24006", "n": "REDIGO Protect Anti Spy", "c": "ACC / SCREEN PROTECTOR", "b": "REDIGO", "q": 4}, {"w": "SEP CEGER", "k": "RPSC24007", "n": "REDIGO Warranty Card ", "c": "ACC / OTHERS", "b": "REDIGO", "q": 11}, {"w": "SEP CEGER", "k": "MKTG-STIKERGRATIS12BULAN-SAMSUNG", "n": "FREE Stiker Label Gratis 12 bulan Cermati Samsung", "c": "ACC / GIFT", "b": "OTHERS", "q": 144}, {"w": "SEP CEGER", "k": "SM-A276BZBHXID", "n": "SAMSUNG Galaxy A27 5G 8GB+256GB Blue", "c": "DEVICE / HP", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "SM-A276BLIHXID", "n": "SAMSUNG Galaxy A27 5G 8GB+256GB Light Pink", "c": "DEVICE / HP", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "SM-S942BLBCXID", "n": "SAMSUNG Galaxy S26 Base 12GB/256GB SKY BLUE", "c": "DEVICE / HP", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "SM-S948BZVCXID", "n": "SAMSUNG Galaxy S26 Ultra 12GB/512GB COBALT VIOLET", "c": "DEVICE / HP", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "SM-S948BZKBXID", "n": "SAMSUNG Galaxy S26 Ultra 12GB/256GB BLACK", "c": "DEVICE / HP", "b": "SAMSUNG", "q": 2}, {"w": "SEP CEGER", "k": "SM-A576BDBTXID", "n": "SAMSUNG Galaxy A57 5G 12GB+256GB Dark Blue", "c": "DEVICE / HP", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "SM-A576BZVSXID", "n": "SAMSUNG Galaxy A57 5G 8GB+256GB Violet", "c": "DEVICE / HP", "b": "SAMSUNG", "q": 1}, {"w": "SEP CEGER", "k": "SM-A576BDBSXID", "n": "SAMSUNG Galaxy A57 5G 8GB+256GB Dark Blue", "c": "DEVICE / HP", "b": "SAMSUNG", "q": 2}]};
+let stockAgg = (EMBED_STOCK.rows || []).slice(), stockAsOf = EMBED_STOCK.asOf || '', stockFileName = EMBED_STOCK.file || '';
+let whMap = {};
+try { const s = JSON.parse(localStorage.getItem(STOCK_KEY) || 'null'); if (s && Array.isArray(s.rows)) { stockAgg = s.rows; stockAsOf = s.asOf || ''; stockFileName = s.file || ''; } } catch (e) {}
+try { whMap = JSON.parse(localStorage.getItem(WHMAP_KEY) || '{}') || {}; } catch (e) {}
+let ssCfg = { minW: 2, maxW: 8, win: '28' };
+try { Object.assign(ssCfg, JSON.parse(localStorage.getItem(SS_CFG_KEY) || '{}')); } catch (e) {}
+let ssView = 'sku', ssStore = '', ssCat = '', ssStatus = '', ssQ = '', ssSort = 'wos', ssShowAll = false, stImp = null;
+const saveSsCfg = () => { try { localStorage.setItem(SS_CFG_KEY, JSON.stringify(ssCfg)); } catch (e) {} };
+const saveStock = () => { try { localStorage.setItem(STOCK_KEY, JSON.stringify({ rows: stockAgg, asOf: stockAsOf, file: stockFileName })); localStorage.setItem(WHMAP_KEY, JSON.stringify(whMap)); } catch (e) {} };
+const ssName = n => String(n || '').replace(/^\[[^\]]*\]\s*/, '').trim();
+function whStore(w) { const key = norm(w); if (whMap[key]) return whMap[key]; const st = cfg.stores.find(s => norm(s.name) === key); return st ? st.name : ''; }
+const storeOfStock = r => whStore(r.w) || r.w;
+const SS_ST = { out: ['Stockout', 'var(--bad-bg)', 'var(--bad)'], low: ['Low WOS', 'var(--warn-bg)', 'var(--warn)'], ok: ['Sehat', 'var(--good-bg)', 'var(--good)'], over: ['Overstock', 'var(--accent-soft)', 'var(--accent)'], dead: ['Tidak laku', 'var(--surface-soft)', 'var(--sub)'] };
+const ssBadge = k => { const s = SS_ST[k]; return `<span class="badge" style="background:${s[1]};color:${s[2]};border:1px solid var(--border)">${s[0]}</span>`; };
+const ssWosTxt = w => w === null ? '-' : w === Infinity ? '∞' : w.toFixed(1);
+
+function ssWindowOptions() {
+  const months = [...new Set(rawAgg.map(r => ym(r.d)).filter(Boolean))].sort();
+  return [['7', '7 hari terakhir'], ['14', '14 hari terakhir'], ['28', '28 hari terakhir'], ['56', '56 hari terakhir'], ['all', 'Seluruh data'], ...months.map(m => ['m:' + m, formatPeriodLabel(m)])];
+}
+function ssRange() {
+  let mn = '', mx = '';
+  rawAgg.forEach(r => { if (!r.d) return; if (!mn || r.d < mn) mn = r.d; if (r.d > mx) mx = r.d; });
+  if (!mx) return { from: '', to: '', days: 1 };
+  const T = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)), iso = t => new Date(t).toISOString().slice(0, 10);
+  const w = String(ssCfg.win); let from = mn, to = mx;
+  if (/^\d+$/.test(w)) { from = iso(T(mx) - (+w - 1) * 864e5); if (from < mn) from = mn; }
+  else if (w.startsWith('m:')) { const p = w.slice(2); from = p + '-01'; const e = iso(Date.UTC(+p.slice(0, 4), +p.slice(5, 7), 0)); to = e < mx ? e : mx; if (from < mn) from = mn; if (to < from) to = from; }
+  return { from, to, days: Math.round((T(to) - T(from)) / 864e5) + 1 };
+}
+function ssStatusOf(o) {
+  if (o.stock <= 0 && o.sold > 0) return 'out';
+  if (o.sold <= 0 && o.stock > 0) return 'dead';
+  if (o.wos !== null && o.wos < ssCfg.minW) return 'low';
+  if (o.wos > ssCfg.maxW) return 'over';
+  return 'ok';
+}
+function ssBuild() {
+  const rg = ssRange(), sel = ssStore ? norm(ssStore) : '', map = {};
+  const stockStores = new Set(stockAgg.map(r => norm(storeOfStock(r))));
+  const keyOf = k => (sel ? '' : '*') + '|' + norm(k);
+  stockAgg.forEach(r => {
+    const st = storeOfStock(r); if (sel && norm(st) !== sel) return;
+    const key = keyOf(r.k), o = map[key] || (map[key] = { k: r.k, n: r.n || r.k, c: r.c || '', b: r.b || '', stock: 0, sold: 0, val: 0 });
+    o.stock += +r.q || 0; if (!o.c && r.c) o.c = r.c; if (!o.b && r.b) o.b = r.b;
+  });
+  const byName = {}; Object.entries(map).forEach(([key, o]) => { byName[norm(o.n)] = key; });
+  rawAgg.forEach(r => {
+    if (!r.d || r.d < rg.from || r.d > rg.to || compOf(r.c) === 'skip') return;
+    const ns = norm(r.sn); if (sel ? ns !== sel : !stockStores.has(ns)) return;
+    const k = r.k || ssName(r.n), key = map[keyOf(k)] ? keyOf(k) : (byName[norm(ssName(r.n))] || keyOf(k)), o = map[key] || (map[key] = { k, n: ssName(r.n) || k, c: r.c || '', b: r.b || '', stock: 0, sold: 0, val: 0 });
+    o.sold += +r.q || 0; o.val += +r.v || 0; if (!o.c) o.c = r.c || ''; if (!o.b) o.b = r.b || '';
+  });
+  const rows = Object.values(map).filter(o => o.stock !== 0 || o.sold !== 0);
+  rows.forEach(o => { o.wk = o.sold / rg.days * 7; o.wos = o.wk > 0 ? Math.max(o.stock, 0) / o.wk : (o.stock > 0 ? Infinity : null); o.st = ssStatusOf(o); });
+  return { rows, rg, hasStock: sel ? stockAgg.some(r => norm(storeOfStock(r)) === sel) : stockAgg.length > 0 };
+}
+function ssFilter(rows) {
+  const q = norm(ssQ);
+  return rows.filter(o => (!ssCat || o.c === ssCat) && (!ssStatus || o.st === ssStatus) && (!q || norm(o.n + ' ' + o.k + ' ' + o.b).includes(q)));
+}
+function ssAgg(rows, rg) {
+  const t = { stock: 0, sold: 0, val: 0, skus: rows.length, out: 0, low: 0, over: 0, dead: 0 };
+  rows.forEach(o => { t.stock += Math.max(o.stock, 0); t.sold += o.sold; t.val += o.val; if (o.st in t) t[o.st]++; });
+  t.wk = t.sold / rg.days * 7; t.wos = t.wk > 0 ? t.stock / t.wk : (t.stock > 0 ? Infinity : null);
+  return t;
+}
+function ssStoreOptions() {
+  const names = [], seen = new Set(), add = n => { const k = norm(n); if (n && !seen.has(k)) { seen.add(k); names.push(n); } };
+  cfg.stores.forEach(s => add(s.name)); stockAgg.forEach(r => add(storeOfStock(r)));
+  const withStock = new Set(stockAgg.map(r => norm(storeOfStock(r))));
+  return `<option value="">Semua toko (yang ada stok)</option>` + names.map(n => `<option value="${esc(n)}" ${n === ssStore ? 'selected' : ''}>${esc(n)}${withStock.has(norm(n)) ? '' : ' (belum ada stok)'}</option>`).join('');
+}
+function ssTypeView(rg) {
+  const q = norm(ssQ), stMap = {};
+  stockAgg.forEach(r => { const k = norm(storeOfStock(r)) + '|' + norm(r.k); stMap[k] = (stMap[k] || 0) + (+r.q || 0); });
+  const S = {};
+  cfg.stores.forEach(s => { S[norm(s.name)] = { name: s.name, cats: {}, q: 0, v: 0, skus: new Set() }; });
+  rawAgg.forEach(r => {
+    if (!r.d || r.d < rg.from || r.d > rg.to || compOf(r.c) === 'skip') return;
+    if (ssStore && norm(r.sn) !== norm(ssStore)) return;
+    if (ssCat && r.c !== ssCat) return;
+    const nm = ssName(r.n) || r.k; if (q && !norm(nm + ' ' + r.k + ' ' + r.b).includes(q)) return;
+    const s = S[norm(r.sn)] || (S[norm(r.sn)] = { name: r.sn, cats: {}, q: 0, v: 0, skus: new Set() });
+    const c = s.cats[r.c] || (s.cats[r.c] = { q: 0, v: 0, prods: {} }), k = r.k || nm, p = c.prods[norm(k)] || (c.prods[norm(k)] = { k, n: nm, b: r.b || '', q: 0, v: 0 });
+    p.q += +r.q || 0; p.v += +r.v || 0; c.q += +r.q || 0; c.v += +r.v || 0; s.q += +r.q || 0; s.v += +r.v || 0; s.skus.add(norm(k));
+  });
+  const stores = Object.values(S).filter(s => !ssStore || norm(s.name) === norm(ssStore)).sort((a, b) => b.v - a.v);
+  const catTot = {}; stores.forEach(s => Object.entries(s.cats).forEach(([c, o]) => { catTot[c] = (catTot[c] || 0) + o.q; }));
+  const cats = Object.keys(catTot).sort((a, b) => catTot[b] - catTot[a]);
+  let h = `<div class="card"><h3>🧩 Tipe Produk yang Dijual per Toko</h3><div class="sub"><span>Angka = unit terjual (${esc(rg.from)} s/d ${esc(rg.to)}). Sel kosong (·) = toko tidak menjual kategori itu.</span></div>
+    <div class="scrollx"><table><tr><th>Toko</th>${cats.map(c => `<th>${esc(c)}</th>`).join('')}<th>Total unit</th><th>Jml SKU</th></tr>
+    ${stores.map(s => `<tr><td><b>${esc(s.name)}</b></td>${cats.map(c => `<td>${s.cats[c] ? fmt(s.cats[c].q) : '<span class="muted">·</span>'}</td>`).join('')}<td><b>${fmt(s.q)}</b></td><td>${s.skus.size}</td></tr>`).join('')}</table></div></div>`;
+  stores.forEach(s => {
+    const cs = Object.entries(s.cats).sort((a, b) => b[1].q - a[1].q), hasSt = stockAgg.some(r => norm(storeOfStock(r)) === norm(s.name));
+    h += `<div class="card"><details><summary style="cursor:pointer;font-weight:800;font-size:15px">${esc(s.name)} <span class="muted" style="font-weight:600;font-size:12.5px">· ${cs.length} tipe/kategori · ${s.skus.size} produk · ${fmt(s.q)} unit · Rp ${fmt(s.v)}</span></summary>
+      ${cs.length ? cs.map(([c, o]) => `<div style="margin-top:14px"><div class="sub"><b style="color:var(--text)">${esc(c)}</b><span>${Object.keys(o.prods).length} produk · ${fmt(o.q)} unit · Rp ${fmt(o.v)}</span></div>
+        <div class="scrollx"><table><tr><th>Produk</th><th>Brand</th><th>Unit</th><th>Sales EXC</th>${hasSt ? '<th>Stok</th>' : ''}</tr>
+        ${Object.values(o.prods).sort((a, b) => b.q - a.q).map(p => `<tr><td>${esc(p.n)}<div class="muted" style="font-size:11px">${esc(p.k)}</div></td><td>${esc(p.b)}</td><td>${fmt(p.q)}</td><td>${fmt(p.v)}</td>${hasSt ? `<td>${stMap[norm(s.name) + '|' + norm(p.k)] === undefined ? '<span class="muted">-</span>' : fmt(stMap[norm(s.name) + '|' + norm(p.k)])}</td>` : ''}</tr>`).join('')}</table></div></div>`).join('') : '<div class="sub" style="margin-top:10px">Belum ada penjualan pada rentang ini.</div>'}
+    </details></div>`;
+  });
+  return h;
+}
+function ssFlView(rg) {
+  const q = norm(ssQ), stf = {}; cfg.staff.forEach(x => { stf[x.id] = x; });
+  const F = {};
+  rawAgg.forEach(r => {
+    if (!r.d || r.d < rg.from || r.d > rg.to || compOf(r.c) === 'skip') return;
+    if (ssStore && norm(r.sn) !== norm(ssStore)) return;
+    if (ssCat && r.c !== ssCat) return;
+    const st = stf[r.p], fname = st ? st.name : r.p, nm = ssName(r.n) || r.k;
+    if (q && !norm(nm + ' ' + r.k + ' ' + r.b + ' ' + fname).includes(q)) return;
+    const f = F[r.p] || (F[r.p] = { name: fname, role: st ? st.role : '', store: r.sn, cats: {}, q: 0, v: 0 });
+    const c = f.cats[r.c] || (f.cats[r.c] = { q: 0, v: 0, prods: {} }), k = r.k || nm, p = c.prods[norm(k)] || (c.prods[norm(k)] = { k, n: nm, b: r.b || '', q: 0, v: 0 });
+    p.q += +r.q || 0; p.v += +r.v || 0; c.q += +r.q || 0; c.v += +r.v || 0; f.q += +r.q || 0; f.v += +r.v || 0;
+  });
+  const fls = Object.values(F).sort((a, b) => b.v - a.v), catTot = {};
+  fls.forEach(f => Object.entries(f.cats).forEach(([c, o]) => { catTot[c] = (catTot[c] || 0) + o.v; }));
+  const cats = Object.keys(catTot).sort((a, b) => catTot[b] - catTot[a]);
+  let h = `<div class="card"><h3>👤 Tipe Produk yang Dijual per FL</h3><div class="sub"><span>Sel = unit · sales EXC (${esc(rg.from)} s/d ${esc(rg.to)}). (·) = FL tidak menjual kategori itu.</span></div>
+    <div class="scrollx"><table><tr><th>FL</th><th>Toko</th>${cats.map(c => `<th>${esc(c)}</th>`).join('')}<th>Total</th></tr>
+    ${fls.map(f => `<tr><td><b>${esc(f.name)}</b></td><td>${esc(f.store)}</td>${cats.map(c => `<td>${f.cats[c] ? fmt(f.cats[c].q) + ' · ' + fmtM(f.cats[c].v) : '<span class="muted">·</span>'}</td>`).join('')}<td><b>${fmt(f.q)} · ${fmtM(f.v)}</b></td></tr>`).join('') || '<tr><td class="muted">Tidak ada data.</td></tr>'}</table></div></div>`;
+  fls.forEach(f => {
+    const cs = Object.entries(f.cats).sort((a, b) => b[1].v - a[1].v);
+    h += `<div class="card"><details><summary style="cursor:pointer;font-weight:800;font-size:15px">${esc(f.name)} <span class="muted" style="font-weight:600;font-size:12.5px">· ${esc(f.store)} · Rp ${fmt(f.v)} · ${fmt(f.q)} unit · ${cs.length} tipe</span></summary>
+      ${cs.map(([c, o]) => `<div style="margin-top:14px"><div class="sub"><b style="color:var(--text)">${esc(c)}</b><span>${Object.keys(o.prods).length} produk · ${fmt(o.q)} unit · Rp ${fmt(o.v)}</span></div>
+      <div class="scrollx"><table><tr><th>Produk</th><th>Brand</th><th>Unit</th><th>Sales EXC</th></tr>${Object.values(o.prods).sort((a, b) => b.v - a.v).map(p => `<tr><td>${esc(p.n)}<div class="muted" style="font-size:11px">${esc(p.k)}</div></td><td>${esc(p.b)}</td><td>${fmt(p.q)}</td><td>${fmt(p.v)}</td></tr>`).join('')}</table></div></div>`).join('')}</details></div>`;
+  });
+  return h;
+}
+function renderStockSales() {
+  const B = ssBuild(), rg = B.rg, allRows = B.rows;
+  const cats = [...new Set(allRows.map(o => o.c).filter(Boolean))].sort();
+  const rows = ssFilter(allRows), t = ssAgg(rows, rg);
+  let h = `<div class="card big"><h3>📦 Stock & Sales <span class="badge" style="background:var(--accent-soft);color:var(--accent)">WOS</span></h3>
+    <div class="sub"><span>Stok per ${esc(stockAsOf || '-')}${stockFileName ? ' · ' + esc(stockFileName) : ''} · Penjualan ${esc(rg.from || '-')} s/d ${esc(rg.to || '-')} (${rg.days} hari) · <b>WOS</b> = stok ÷ rata-rata penjualan per minggu</span></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
+      ${[['sku', '📋 Sales vs Stock'], ['cat', '🗂️ Per Kategori'], ['type', '🧩 Tipe Produk per Toko'], ['fl', '👤 Tipe Produk per FL']].map(([k, l]) => `<button type="button" class="btn sm ${ssView === k ? '' : 'sec'}" data-ss-view="${k}">${l}</button>`).join('')}
+    </div>
+    <div class="row"><div><label>Toko</label><select id="ss-store">${ssStoreOptions()}</select></div><div><label>Basis penjualan</label><select id="ss-win">${ssWindowOptions().map(([v, l]) => `<option value="${esc(v)}" ${String(ssCfg.win) === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div></div>
+    <div class="row" style="margin-top:8px"><div><label>Kategori</label><select id="ss-cat"><option value="">Semua kategori</option>${cats.map(c => `<option ${c === ssCat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div><div><label>Cari produk / SKU / brand</label><input type="text" id="ss-q" value="${esc(ssQ)}" placeholder="mis. A54, Evolt, EV-G33"></div></div>
+    ${ssView !== 'type' && ssView !== 'fl' ? `<div class="row" style="margin-top:8px"><div><label>Status</label><select id="ss-status"><option value="">Semua status</option>${Object.entries(SS_ST).map(([k, v]) => `<option value="${k}" ${k === ssStatus ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></div>
+      <div><label>Urutkan</label><select id="ss-sort">${[['wos', 'WOS terendah (urgent restock)'], ['wosdesc', 'WOS tertinggi (overstock)'], ['sold', 'Penjualan terbanyak'], ['stock', 'Stok terbanyak'], ['name', 'Nama produk']].map(([v, l]) => `<option value="${v}" ${ssSort === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>
+    <div class="row" style="margin-top:8px"><div><label>WOS minimum (di bawah = Low)</label><input type="number" id="ss-minw" min="0" step="0.5" value="${ssCfg.minW}"></div><div><label>WOS maksimum (di atas = Overstock)</label><input type="number" id="ss-maxw" min="1" step="0.5" value="${ssCfg.maxW}"></div></div>` : ''}
+  </div>`;
+  if (!stockAgg.length) return h + `<div class="card"><div class="sub"><span>Belum ada data stok. Upload di tab <b>Impor RAW</b> → bagian <b>Impor Stok</b>.</span></div><button type="button" class="btn" data-ss-goto="import">Ke Impor RAW</button></div>`;
+  if (ssStore && !B.hasStock) h += `<div class="card"><span class="badge" style="background:var(--warn-bg);color:var(--warn)">Toko ini belum punya data stok — upload stok toko ini di Impor RAW. Kolom stok ditampilkan 0.</span></div>`;
+  if (ssView === 'type') return h + ssTypeView(rg);
+  if (ssView === 'fl') return h + ssFlView(rg);
+  h += `<div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">
+    <div class="tile"><span>Total Stok (unit)</span><b>${fmt(t.stock)}</b><span>${t.skus} SKU</span></div>
+    <div class="tile"><span>Terjual (${rg.days} hari)</span><b>${fmt(t.sold)}</b><span>Rp ${fmt(t.val)}</span></div>
+    <div class="tile"><span>Rata-rata / minggu</span><b>${fmt(t.wk)}</b><span>unit</span></div>
+    <div class="tile"><span>WOS Total</span><b>${ssWosTxt(t.wos)}</b><span>minggu</span></div>
+    <div class="tile"><span>Stockout</span><b style="color:var(--bad)">${t.out}</b><span>laku, stok habis</span></div>
+    <div class="tile"><span>Low WOS</span><b style="color:var(--warn)">${t.low}</b><span>&lt; ${ssCfg.minW} minggu</span></div>
+    <div class="tile"><span>Overstock</span><b>${t.over}</b><span>&gt; ${ssCfg.maxW} minggu</span></div>
+    <div class="tile"><span>Tidak laku</span><b>${t.dead}</b><span>ada stok, 0 sales</span></div></div>`;
+  if (ssView === 'cat') {
+    const g = {}; rows.forEach(o => { (g[o.c || '(tanpa kategori)'] = g[o.c || '(tanpa kategori)'] || []).push(o); });
+    const list = Object.entries(g).map(([c, rs]) => ({ c, a: ssAgg(rs, rg) })).sort((a, b) => b.a.sold - a.a.sold);
+    return h + `<div class="card"><h3>Sales vs Stock per Kategori</h3><div class="scrollx"><table><tr><th>Kategori</th><th>SKU</th><th>Stok</th><th>Terjual</th><th>Avg/minggu</th><th>WOS</th><th>Stockout</th><th>Low</th><th>Over+Tidak laku</th></tr>
+      ${list.map(({ c, a }) => `<tr><td><b>${esc(c)}</b></td><td>${a.skus}</td><td>${fmt(a.stock)}</td><td>${fmt(a.sold)}</td><td>${a.wk.toFixed(1)}</td><td><b>${ssWosTxt(a.wos)}</b></td><td>${a.out}</td><td>${a.low}</td><td>${a.over + a.dead}</td></tr>`).join('')}</table></div></div>`;
+  }
+  const sorters = { wos: (a, b) => (a.wos === null ? -1 : a.wos) - (b.wos === null ? -1 : b.wos), wosdesc: (a, b) => (b.wos === null ? -1 : b.wos) - (a.wos === null ? -1 : a.wos), sold: (a, b) => b.sold - a.sold, stock: (a, b) => b.stock - a.stock, name: (a, b) => a.n.localeCompare(b.n) };
+  const sorted = rows.slice().sort((a, b) => { const x = sorters[ssSort](a, b); return x === x ? x : 0; });
+  const shown = ssShowAll ? sorted : sorted.slice(0, 100);
+  return h + `<div class="card"><h3>Sales vs Stock per Produk <span class="muted" style="font-size:12px;font-weight:600">${sorted.length} produk</span></h3><div class="scrollx"><table>
+    <tr><th>Produk</th><th>Kategori</th><th>Brand</th><th>Stok</th><th>Terjual</th><th>Avg/mgg</th><th>WOS</th><th>Status</th></tr>
+    ${shown.map(o => `<tr><td>${esc(o.n)}<div class="muted" style="font-size:11px">${esc(o.k)}</div></td><td>${esc(o.c)}</td><td>${esc(o.b)}</td><td><b>${fmt(o.stock)}</b></td><td>${fmt(o.sold)}</td><td>${o.wk.toFixed(1)}</td><td><b>${ssWosTxt(o.wos)}</b></td><td>${ssBadge(o.st)}</td></tr>`).join('') || '<tr><td colspan="8" class="muted">Tidak ada data.</td></tr>'}</table></div>
+    ${sorted.length > 100 ? `<button type="button" class="btn sec sm" data-ss-all style="margin-top:10px">${ssShowAll ? 'Tampilkan 100 teratas' : 'Tampilkan semua ' + sorted.length + ' produk'}</button>` : ''}</div>`;
+}
+function wireStockSales() {
+  const g = id => document.getElementById(id);
+  document.querySelectorAll('[data-ss-view]').forEach(b => { b.onclick = () => { ssView = b.dataset.ssView; render(); }; });
+  document.querySelectorAll('[data-ss-goto]').forEach(b => { b.onclick = () => { tab = b.dataset.ssGoto; render(); }; });
+  document.querySelectorAll('[data-ss-all]').forEach(b => { b.onclick = () => { ssShowAll = !ssShowAll; render(); }; });
+  const bind = (id, fn) => { const el = g(id); if (el) el.onchange = () => { fn(el.value); render(); }; };
+  bind('ss-store', v => { ssStore = v; }); bind('ss-cat', v => { ssCat = v; }); bind('ss-status', v => { ssStatus = v; }); bind('ss-sort', v => { ssSort = v; });
+  bind('ss-win', v => { ssCfg.win = v; saveSsCfg(); });
+  bind('ss-minw', v => { ssCfg.minW = Math.max(0, +v || 0); saveSsCfg(); }); bind('ss-maxw', v => { ssCfg.maxW = Math.max(1, +v || 8); saveSsCfg(); });
+  const q = g('ss-q');
+  if (q) q.oninput = () => { ssQ = q.value; clearTimeout(wireStockSales._t); wireStockSales._t = setTimeout(() => { render(); const n = g('ss-q'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 250); };
+}
+
+function renderStockImport() {
+  const whs = [...new Set(stockAgg.map(r => r.w))], tot = stockAgg.reduce((t, r) => t + (+r.q || 0), 0);
+  let h = `<div class="card big"><h3>📦 Impor Stok</h3><div class="sub"><span>Upload export stok (.xlsx / .csv) dengan kolom <b>Warehouse Name, Product Internal Reference, Product Name, Product Category, Brand, Available Quantity</b>. Dipakai di menu <b>Stock & Sales</b>. Stok gudang yang sama akan diganti dengan file baru.</span></div>
+    <div class="sub"><span>Tersimpan: ${whs.length} gudang · ${stockAgg.length} SKU · ${fmt(tot)} unit${stockAsOf ? ' · per ' + esc(stockAsOf) : ''}</span></div>
+    <div class="row"><div><label>File Stok</label><input type="file" id="st-file" accept=".xlsx,.csv"></div><div><label>Tanggal stok</label><input type="date" id="st-date" value="${esc((stImp && stImp.asOf) || todayStr())}"></div></div></div>`;
+  if (stImp && stImp.err) h += `<div class="card"><span class="badge bad">${esc(stImp.err)}</span></div>`;
+  if (stImp && !stImp.err) {
+    const byW = {}; stImp.rows.forEach(r => { const o = byW[r.w] || (byW[r.w] = { sku: 0, q: 0 }); o.sku++; o.q += r.q; });
+    h += `<div class="card"><h3>Ringkasan · ${esc(stImp.name)}</h3><div class="sub"><span>${stImp.n} baris dibaca → ${stImp.rows.length} SKU per gudang</span></div>
+      <div class="scrollx"><table><tr><th>Gudang</th><th>SKU</th><th>Unit</th><th>Cocokkan ke toko</th></tr>
+      ${Object.entries(byW).map(([w, o]) => `<tr><td>${esc(w)}</td><td>${o.sku}</td><td>${fmt(o.q)}</td><td><select data-wh="${esc(w)}"><option value="">(pakai nama gudang)</option>${cfg.stores.map(s => `<option value="${esc(s.name)}" ${whStore(w) === s.name ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></td></tr>`).join('')}</table></div>
+      <button type="button" class="btn xl" id="st-save">Simpan Stok</button></div>`;
+  }
+  if (stockAgg.length) h += `<div class="card"><button type="button" class="btn sec sm" id="st-clear">🗑️ Hapus semua data stok</button></div>`;
+  return h;
+}
+function wireStockImport() {
+  const g = id => document.getElementById(id);
+  if (g('st-file')) g('st-file').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const buf = await f.arrayBuffer(), rows = /\.csv$/i.test(f.name) ? parseCsv(new TextDecoder().decode(buf)) : parseSheet(await unzip(buf));
+      const hd = (rows[0] || []).map(x => String(x || '').trim()), need = ['Warehouse Name', 'Product Internal Reference', 'Available Quantity'], miss = need.filter(x => !hd.includes(x));
+      if (miss.length) { stImp = { name: f.name, err: 'Kolom tidak ditemukan: ' + miss.join(', ') }; render(); return; }
+      const ix = n => hd.indexOf(n), agg = {}; let n = 0;
+      rows.slice(1).filter(r => r.some(v => v !== '' && v != null)).forEach(r => {
+        const w = String(r[ix('Warehouse Name')] || '').trim(), nm = String(r[ix('Product Name')] || '').trim(), k = String(r[ix('Product Internal Reference')] || '').trim() || nm;
+        if (!w || !k) return; n++;
+        const key = norm(w) + '|' + norm(k), o = agg[key] || (agg[key] = { w, k, n: nm, c: String(r[ix('Product Category')] || '').trim(), b: String(r[ix('Brand')] || '').trim(), q: 0 });
+        o.q += num(r[ix('Available Quantity')]);
+      });
+      const dm = f.name.match(/(\d{4})-(\d{2})-(\d{2})/);
+      stImp = { name: f.name, n, rows: Object.values(agg), asOf: dm ? dm[0] : todayStr() };
+    } catch (err) { stImp = { name: f.name, err: 'Gagal membaca file: ' + err.message }; }
+    render();
+  };
+  if (g('st-date')) g('st-date').onchange = e => { if (stImp) stImp.asOf = e.target.value; };
+  document.querySelectorAll('[data-wh]').forEach(sel => { sel.onchange = () => { if (sel.value) whMap[norm(sel.dataset.wh)] = sel.value; else delete whMap[norm(sel.dataset.wh)]; saveStock(); render(); }; });
+  if (g('st-save')) g('st-save').onclick = () => {
+    const ws = new Set(stImp.rows.map(r => norm(r.w)));
+    stockAgg = stockAgg.filter(r => !ws.has(norm(r.w))).concat(stImp.rows); stockAsOf = (g('st-date') && g('st-date').value) || stImp.asOf; stockFileName = stImp.name;
+    saveStock(); const c = stImp.rows.length; stImp = null; render(); notify('Stok tersimpan: ' + c + ' SKU ✔'); pushSharedDb();
+  };
+  if (g('st-clear')) g('st-clear').onclick = () => { if (!wireStockImport._c) { wireStockImport._c = 1; g('st-clear').textContent = '⚠️ Klik lagi untuk konfirmasi hapus'; setTimeout(() => { wireStockImport._c = 0; const b = g('st-clear'); if (b) b.textContent = '🗑️ Hapus semua data stok'; }, 4000); return; } wireStockImport._c = 0; stockAgg = []; stockAsOf = ''; stockFileName = ''; saveStock(); render(); pushSharedDb(); };
+}
+function renderImport() { return renderStockImport() + renderImportRaw(); }
+function wireImport() { wireImportRaw(); wireStockImport(); }
+
 function render() {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.t === tab));
   renderGStoreOptions();
@@ -5902,6 +6139,7 @@ function render() {
     else if (tab === 'dash') mainHtml = renderDash();
     else if (tab === 'detail') mainHtml = renderDetail();
     else if (tab === 'import') mainHtml = renderImport();
+    else if (tab === 'stocksales') mainHtml = renderStockSales();
     else if (tab === 'input') mainHtml = renderInput();
     else if (tab === 'hourly') mainHtml = renderHourly();
     else mainHtml = renderMaster();
@@ -6004,6 +6242,7 @@ function wireEvents() {
 
   if (tab === 'detail') wireDetail();
   if (tab === 'import') wireImport();
+  if (tab === 'stocksales') wireStockSales();
   if (tab === 'hourly') wireHourly();
 
   if (tab === 'input') {
@@ -6293,6 +6532,7 @@ function applyRemoteData(data, isLiveUpdate) {
   if (Array.isArray(data.sales)) { sales = data.sales; changed = true; }
   if (Array.isArray(data.rawAgg)) { rawAgg = data.rawAgg; changed = true; }
   if (data.catMap) { catMap = data.catMap; changed = true; }
+  if (Array.isArray(data.stockAgg)) { stockAgg = data.stockAgg; stockAsOf = data.stockAsOf || stockAsOf; if (data.whMap) whMap = data.whMap; saveStock(); changed = true; }
   if (!changed) return;
   try {
     localStorage.setItem(RAW_KEY, JSON.stringify(rawAgg));
@@ -6305,7 +6545,7 @@ function applyRemoteData(data, isLiveUpdate) {
 async function pushSharedDb() {
   if (!dbNS) return;
   try {
-    await dbNS.doc(CLOUD_DB_DOC).set({ stores: cfg.stores, staff: cfg.staff, sales, rawAgg, catMap, updatedAt: Date.now() });
+    await dbNS.doc(CLOUD_DB_DOC).set({ stores: cfg.stores, staff: cfg.staff, sales, rawAgg, catMap, stockAgg, stockAsOf, whMap, updatedAt: Date.now() });
     setSyncPill('on', 'Tersimpan online');
   } catch (e) { /* bukan Contributor/Editor, atau sedang offline — diam-diam lanjut pakai data lokal */ }
 }
@@ -6364,7 +6604,7 @@ function downloadUpdatedSnapshotHtml() {
     };
     const docHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
     const replaced = docHtml.replace(/const EMBED_MTD_DATA = \{[\s\S]*?\};/, 'const EMBED_MTD_DATA = ' + JSON.stringify(snap) + ';');
-    const blob = new Blob([replaced], { type: 'text/html;charset=utf-8' });
+    const blob = new Blob([replaced.replace(/const EMBED_STOCK = \{[\s\S]*?\};/, () => 'const EMBED_STOCK = ' + JSON.stringify({ asOf: stockAsOf, file: stockFileName, rows: stockAgg }) + ';')], { type: 'text/html;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = 'dashboard_gtn_v13_online_latest.html';
