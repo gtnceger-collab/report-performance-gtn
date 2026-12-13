@@ -4859,6 +4859,7 @@ function getChartBundle(kind) {
   const activeStoreNames = new Set(storesF.map(s => s.name));
   const pr = periodProgress(period);
   const live = pr.elapsed > 0 && pr.left > 0;
+  const estOf = v => live ? (+v || 0) / pr.elapsed * pr.days : (+v || 0);
   const tc = chartThemeColors();
   const scopeLabel = gStoreSel ? ((storesF[0] && storesF[0].name) || 'Toko Terpilih') : 'Semua Toko GTN';
 
@@ -4947,7 +4948,7 @@ function getChartBundle(kind) {
     ].filter(Boolean);
 
     const tableHtml = `<div class="scrollx"><table>
-      <tr><th>Toko</th><th>Target</th><th>Actual MTD</th><th>Gap</th><th>Ach%</th><th>Skor Bobot</th><th>Est. Akhir</th><th>Kontribusi</th><th>Status</th></tr>
+      <tr><th>Toko</th><th>Target</th><th>Actual MTD</th><th>Gap</th><th>Ach%</th><th>Skor Bobot</th><th>Est. Akhir</th><th>Est. Ach%</th><th>Kontribusi</th><th>Status</th></tr>
       ${rows.map(r => `<tr>
         <td><b>${esc(r.name)}</b></td>
         <td>Rp ${fmt(r.target)}</td>
@@ -4956,6 +4957,7 @@ function getChartBundle(kind) {
         <td><b>${pct(r.ach)}</b></td>
         <td>${pct(r.score)}</td>
         <td>Rp ${fmt(r.est)}</td>
+        <td class="${r.target && r.est >= r.target ? 'good' : ''}"><b>${r.target ? pct(r.est / r.target) : '—'}</b></td>
         <td>${totActual ? pct(r.actual / totActual) : '0%'}</td>
         <td>${chartBadge(r.score)}</td>
       </tr>`).join('')}
@@ -4967,6 +4969,7 @@ function getChartBundle(kind) {
         <td>${pct(totAch)}</td>
         <td>—</td>
         <td>Rp ${fmt(totEst)}</td>
+        <td>${totTarget ? pct(totEst / totTarget) : '—'}</td>
         <td>100%</td>
         <td>${chartBadge(totAch)}</td>
       </tr>
@@ -5136,6 +5139,7 @@ function getChartBundle(kind) {
     const avgDaily = rows.length ? totVal / rows.length : 0;
     const peak = [...rows].sort((a, b) => b.val - a.val)[0];
     const aboveTargetDays = rows.filter(r => r.val >= dailyTarget).length;
+    const estD = estOf(totVal), estDQty = estOf(totQty);
 
     const conf1 = {
       type: 'bar',
@@ -5154,7 +5158,8 @@ function getChartBundle(kind) {
         labels: rows.map(r => r.d.slice(5)),
         datasets: [
           { label: 'Kumulatif Actual', data: rows.map(r => r.cum), borderColor: '#1d4ed8', backgroundColor: 'rgba(29,78,216,0.12)', fill: true, tension: 0.25, pointRadius: 2 },
-          { label: 'Target Ideal (Pace)', data: rows.map(r => r.paceTarget), borderColor: '#f59e0b', borderDash: [5, 4], pointRadius: 0 }
+          { label: 'Target Ideal (Pace)', data: rows.map(r => r.paceTarget), borderColor: '#f59e0b', borderDash: [5, 4], pointRadius: 0 },
+          ...(live ? [{ label: 'Estimasi Akhir Periode', data: rows.map(() => estD), borderColor: '#10b981', borderDash: [2, 3], pointRadius: 0, borderWidth: 2 }] : [])
         ]
       },
       options: baseChartOpts(false)
@@ -5163,7 +5168,8 @@ function getChartBundle(kind) {
     const insights = [
       `Tercatat <b>${rows.length} hari transaksi</b> pada periode ${esc(formatPeriodLabel(period))} dengan rata-rata <b>Rp ${fmt(avgDaily)}/hari</b> (kebutuhan target harian: <b>Rp ${fmt(dailyTarget)}</b>).`,
       peak ? `Penjualan harian tertinggi terjadi pada tanggal <b>${esc(peak.d)}</b> sebesar <b>Rp ${fmt(peak.val)}</b> (${fmt(peak.qty)} unit).` : 'Belum ada data transaksi harian pada periode ini.',
-      rows.length ? `Sebanyak <b>${aboveTargetDays} dari ${rows.length} hari</b> (${pct(aboveTargetDays / rows.length)}) berhasil melampaui target harian.` : ''
+      rows.length ? `Sebanyak <b>${aboveTargetDays} dari ${rows.length} hari</b> (${pct(aboveTargetDays / rows.length)}) berhasil melampaui target harian.` : '',
+      rows.length && live ? `📈 Estimasi akhir periode (hari ke-${pr.elapsed} dari ${pr.days}): <b>Rp ${fmt(estD)}</b>${totTarget ? ` = <b>${pct(estD / totTarget)}</b> dari target Rp ${fmt(totTarget)}` : ''}.` : ''
     ].filter(Boolean);
 
     const tableHtml = rows.length ? `<div class="scrollx"><table>
@@ -5186,6 +5192,15 @@ function getChartBundle(kind) {
         <td>Rp ${fmt(totVal)}</td>
         <td>—</td>
       </tr>
+      ${live ? `<tr style="font-weight:800;background:var(--accent-soft)">
+        <td>📈 Estimasi Akhir (${pr.days} hari)</td>
+        <td>Rp ${fmt(estD)}</td>
+        <td>Target periode Rp ${fmt(totTarget)}</td>
+        <td class="${estD >= totTarget ? 'good' : 'bad'}">${estD >= totTarget ? '+' : '−'}Rp ${fmt(Math.abs(estD - totTarget))}</td>
+        <td>${fmt(estDQty)}</td>
+        <td>${totTarget ? pct(estD / totTarget) : '—'}</td>
+        <td>${totTarget ? chartBadge(estD / totTarget) : '—'}</td>
+      </tr>` : ''}
     </table></div>` : '<div class="muted">Belum ada transaksi harian pada periode & filter toko ini.</div>';
 
     return {
@@ -5198,7 +5213,8 @@ function getChartBundle(kind) {
         { label: 'Rata-rata / Hari', val: `Rp ${fmt(avgDaily)}` },
         { label: 'Target / Hari', val: `Rp ${fmt(dailyTarget)}` },
         { label: 'Hari Capai Target', val: `${aboveTargetDays} / ${rows.length}` },
-        { label: 'Puncak Harian', val: peak ? `Rp ${fmt(peak.val)}` : '—' }
+        { label: 'Puncak Harian', val: peak ? `Rp ${fmt(peak.val)}` : '—' },
+        { label: 'Estimasi Akhir', val: `Rp ${fmt(estD)}` }
       ],
       insights,
       tableHtml,
@@ -5239,6 +5255,7 @@ function getChartBundle(kind) {
     const avgFl = rows.length ? totSales / rows.length : 0;
     const topFl = rows[0];
     const above80 = rows.filter(r => r.ach >= 0.8).length;
+    const totEstFl = rows.reduce((a, r) => a + r.est, 0);
 
     const conf1 = {
       type: 'bar',
@@ -5246,7 +5263,8 @@ function getChartBundle(kind) {
         labels: chartRows.map(r => r.name),
         datasets: [
           { label: 'Actual MTD', data: chartRows.map(r => r.total), backgroundColor: chartRows.map(r => r.ach >= 1 ? '#059669' : r.ach >= 0.8 ? '#1d4ed8' : '#f59e0b'), borderRadius: 4 },
-          { label: 'Target Individu', data: chartRows.map(r => r.target), backgroundColor: '#cbd5e1', borderRadius: 4 }
+          { label: 'Target Individu', data: chartRows.map(r => r.target), backgroundColor: '#cbd5e1', borderRadius: 4 },
+          ...(live ? [{ label: 'Estimasi Akhir', data: chartRows.map(r => r.est), backgroundColor: 'rgba(16,185,129,0.6)', borderRadius: 4 }] : [])
         ]
       },
       options: {
@@ -5267,11 +5285,12 @@ function getChartBundle(kind) {
     const insights = [
       `Total kontribusi <b>${rows.length} Frontliner (FL)</b> pada ${esc(scopeLabel)} adalah <b>Rp ${fmt(totSales)}</b> dengan rata-rata <b>Rp ${fmt(avgFl)}/FL</b>.`,
       topFl ? `Top Performer FL saat ini adalah <b>${esc(topFl.name)}</b> (${esc(topFl.storeName)}) dengan pencapaian <b>Rp ${fmt(topFl.total)}</b> (<b>${pct(topFl.ach)}</b> dari target).` : '',
-      `Sebanyak <b>${above80} dari ${rows.length} FL</b> (${rows.length ? pct(above80 / rows.length) : '0%'}) sudah mencapai minimal 80% target individu.`
+      `Sebanyak <b>${above80} dari ${rows.length} FL</b> (${rows.length ? pct(above80 / rows.length) : '0%'}) sudah mencapai minimal 80% target individu.`,
+      live ? `📈 Estimasi akhir seluruh FL: <b>Rp ${fmt(totEstFl)}</b>${totTarget ? ` = <b>${pct(totEstFl / totTarget)}</b> dari target`: ''}; <b>${rows.filter(r => r.target && r.est >= r.target).length} FL</b> diperkirakan mencapai 100% target.` : ''
     ].filter(Boolean);
 
     const tableHtml = `<div class="scrollx"><table>
-      <tr><th>#</th><th>Nama FL</th><th>Toko</th><th>Target FL</th><th>Device</th><th>Acc</th><th>VAS</th><th>Total Actual</th><th>Ach%</th><th>Est. Akhir</th><th>Attach Rate</th><th>Status</th></tr>
+      <tr><th>#</th><th>Nama FL</th><th>Toko</th><th>Target FL</th><th>Device</th><th>Acc</th><th>VAS</th><th>Total Actual</th><th>Ach%</th><th>Est. Akhir</th><th>Est. Ach%</th><th>Attach Rate</th><th>Status</th></tr>
       ${rows.map((r, i) => `<tr>
         <td>${i + 1}</td>
         <td><b>${esc(r.name)}</b></td>
@@ -5283,6 +5302,7 @@ function getChartBundle(kind) {
         <td><b>Rp ${fmt(r.total)}</b></td>
         <td><b>${pct(r.ach)}</b></td>
         <td>Rp ${fmt(r.est)}</td>
+        <td class="${r.target && r.est >= r.target ? 'good' : ''}"><b>${r.target ? pct(r.est / r.target) : '—'}</b></td>
         <td>${pct(r.attach)}</td>
         <td>${chartBadge(r.ach)}</td>
       </tr>`).join('')}
@@ -5294,7 +5314,8 @@ function getChartBundle(kind) {
         <td>Rp ${fmt(rows.reduce((a, r) => a + r.vas, 0))}</td>
         <td>Rp ${fmt(totSales)}</td>
         <td>${pct(totTarget ? totSales / totTarget : 0)}</td>
-        <td>—</td>
+        <td>Rp ${fmt(totEstFl)}</td>
+        <td>${totTarget ? pct(totEstFl / totTarget) : '—'}</td>
         <td>—</td>
         <td>—</td>
       </tr>
@@ -5311,7 +5332,8 @@ function getChartBundle(kind) {
         { label: 'Total Omzet FL', val: `Rp ${fmt(totSales)}` },
         { label: 'Rata-rata / FL', val: `Rp ${fmt(avgFl)}` },
         { label: 'Top FL', val: topFl ? topFl.name : '—' },
-        { label: 'FL ≥ 80% Target', val: `${above80} / ${rows.length}` }
+        { label: 'FL ≥ 80% Target', val: `${above80} / ${rows.length}` },
+        { label: 'Estimasi Akhir', val: `Rp ${fmt(totEstFl)}` }
       ],
       insights,
       tableHtml,
@@ -5333,6 +5355,8 @@ function getChartBundle(kind) {
         total: a.total,
         target: tTotal,
         ach: tTotal ? a.total / tTotal : 0,
+        est: estOf(a.total),
+        estAch: tTotal ? estOf(a.total) / tTotal : 0,
         attach: a.device ? a.acc / a.device : 0
       };
     });
@@ -5341,6 +5365,7 @@ function getChartBundle(kind) {
     const totV = rows.reduce((a, r) => a + r.vas, 0);
     const totAll = totD + totA + totV;
     const best = [...rows].sort((a, b) => b.total - a.total)[0];
+    const totEstS = rows.reduce((a, r) => a + r.est, 0), totTgtS = rows.reduce((a, r) => a + r.target, 0);
 
     const conf1 = {
       type: 'bar',
@@ -5349,7 +5374,8 @@ function getChartBundle(kind) {
         datasets: [
           { label: 'Device', data: rows.map(r => r.device), backgroundColor: '#1d4ed8', stack: 's' },
           { label: 'Accessories', data: rows.map(r => r.acc), backgroundColor: '#16a34a', stack: 's' },
-          { label: 'VAS', data: rows.map(r => r.vas), backgroundColor: '#f59e0b', stack: 's' }
+          { label: 'VAS', data: rows.map(r => r.vas), backgroundColor: '#f59e0b', stack: 's' },
+          ...(live ? [{ type: 'line', label: 'Estimasi Akhir', data: rows.map(r => r.est), borderColor: '#10b981', backgroundColor: '#10b981', showLine: false, pointRadius: 7, pointStyle: 'triangle' }] : [])
         ]
       },
       options: baseChartOpts(true)
@@ -5366,11 +5392,12 @@ function getChartBundle(kind) {
     const insights = [
       `Total omzet gabungan ${esc(scopeLabel)} sebesar <b>Rp ${fmt(totAll)}</b> yang terdiri dari Device <b>${totAll ? pct(totD / totAll) : '0%'}</b>, Accessories <b>${totAll ? pct(totA / totAll) : '0%'}</b>, dan VAS <b>${totAll ? pct(totV / totAll) : '0%'}</b>.`,
       best ? `Kontributor omzet terbesar adalah <b>${esc(best.name)}</b> sebesar <b>Rp ${fmt(best.total)}</b> (<b>${totAll ? pct(best.total / totAll) : '0%'}</b> dari total).` : '',
-      `Attachment rate rata-rata (Accessories / Device) adalah <b>${totD ? pct(totA / totD) : '0%'}</b>.`
+      `Attachment rate rata-rata (Accessories / Device) adalah <b>${totD ? pct(totA / totD) : '0%'}</b>.`,
+      live ? `📈 Estimasi akhir periode: <b>Rp ${fmt(totEstS)}</b>${totTgtS ? ` = <b>${pct(totEstS / totTgtS)}</b> dari target` : ''}.` : ''
     ].filter(Boolean);
 
     const tableHtml = `<div class="scrollx"><table>
-      <tr><th>Toko</th><th>Device</th><th>Accessories</th><th>VAS</th><th>Total Actual</th><th>Target Total</th><th>Ach%</th><th>Kontribusi</th><th>Attach Rate</th></tr>
+      <tr><th>Toko</th><th>Device</th><th>Accessories</th><th>VAS</th><th>Total Actual</th><th>Target Total</th><th>Ach%</th><th>Estimasi Akhir</th><th>Est. Ach%</th><th>Kontribusi</th><th>Attach Rate</th></tr>
       ${rows.map(r => `<tr>
         <td><b>${esc(r.name)}</b></td>
         <td>Rp ${fmt(r.device)}</td>
@@ -5379,6 +5406,8 @@ function getChartBundle(kind) {
         <td><b>Rp ${fmt(r.total)}</b></td>
         <td>Rp ${fmt(r.target)}</td>
         <td>${pct(r.ach)}</td>
+        <td><b>Rp ${fmt(r.est)}</b></td>
+        <td class="${r.target && r.est >= r.target ? 'good' : ''}">${r.target ? pct(r.estAch) : '—'}</td>
         <td>${totAll ? pct(r.total / totAll) : '0%'}</td>
         <td>${pct(r.attach)}</td>
       </tr>`).join('')}
@@ -5389,7 +5418,9 @@ function getChartBundle(kind) {
         <td>Rp ${fmt(totV)}</td>
         <td>Rp ${fmt(totAll)}</td>
         <td>Rp ${fmt(rows.reduce((a, r) => a + r.target, 0))}</td>
-        <td>—</td>
+        <td>${totTgtS ? pct(totAll / totTgtS) : '—'}</td>
+        <td>Rp ${fmt(totEstS)}</td>
+        <td>${totTgtS ? pct(totEstS / totTgtS) : '—'}</td>
         <td>100%</td>
         <td>${totD ? pct(totA / totD) : '0%'}</td>
       </tr>
@@ -5405,7 +5436,8 @@ function getChartBundle(kind) {
         { label: 'Porsi Device', val: totAll ? pct(totD / totAll) : '0%' },
         { label: 'Porsi Accessories', val: totAll ? pct(totA / totAll) : '0%' },
         { label: 'Porsi VAS', val: totAll ? pct(totV / totAll) : '0%' },
-        { label: 'Attachment Rate', val: totD ? pct(totA / totD) : '0%' }
+        { label: 'Attachment Rate', val: totD ? pct(totA / totD) : '0%' },
+        { label: 'Estimasi Akhir', val: `Rp ${fmt(totEstS)}` }
       ],
       insights,
       tableHtml,
@@ -5429,6 +5461,8 @@ function getChartBundle(kind) {
       { name: 'Accessories', icon: '🎧', actual: acc, target: tAcc, weight: '20%' },
       { name: 'VAS', icon: '✨', actual: vas, target: tVas, weight: '10%' }
     ];
+    cats.forEach(c => { c.est = estOf(c.actual); });
+    const totEstC = cats.reduce((a, c) => a + c.est, 0);
 
     const conf1 = {
       type: 'bar',
@@ -5436,7 +5470,8 @@ function getChartBundle(kind) {
         labels: cats.map(c => c.name),
         datasets: [
           { label: 'Target', data: cats.map(c => c.target), backgroundColor: '#cbd5e1', borderRadius: 4 },
-          { label: 'Actual MTD', data: cats.map(c => c.actual), backgroundColor: ['#1d4ed8', '#16a34a', '#f59e0b'], borderRadius: 4 }
+          { label: 'Actual MTD', data: cats.map(c => c.actual), backgroundColor: ['#1d4ed8', '#16a34a', '#f59e0b'], borderRadius: 4 },
+          ...(live ? [{ label: 'Estimasi Akhir', data: cats.map(c => c.est), backgroundColor: 'rgba(16,185,129,0.6)', borderRadius: 4 }] : [])
         ]
       },
       options: baseChartOpts(false)
@@ -5457,7 +5492,7 @@ function getChartBundle(kind) {
     ];
 
     const tableHtml = `<div class="scrollx"><table>
-      <tr><th>Kategori</th><th>Bobot Skor</th><th>Target</th><th>Actual MTD</th><th>Gap</th><th>Ach%</th><th>Kontribusi Omzet</th><th>Status</th></tr>
+      <tr><th>Kategori</th><th>Bobot Skor</th><th>Target</th><th>Actual MTD</th><th>Gap</th><th>Ach%</th><th>Estimasi Akhir</th><th>Est. Ach%</th><th>Kontribusi Omzet</th><th>Status</th></tr>
       ${cats.map(c => {
         const gap = c.target - c.actual;
         const ach = c.target ? c.actual / c.target : 0;
@@ -5468,6 +5503,8 @@ function getChartBundle(kind) {
           <td><b>Rp ${fmt(c.actual)}</b></td>
           <td class="${gap <= 0 ? 'good' : 'bad'}">${gap <= 0 ? '+' : '−'}Rp ${fmt(Math.abs(gap))}</td>
           <td><b>${pct(ach)}</b></td>
+          <td><b>Rp ${fmt(c.est)}</b></td>
+          <td class="${c.target && c.est >= c.target ? 'good' : ''}">${c.target ? pct(c.est / c.target) : '—'}</td>
           <td>${tot ? pct(c.actual / tot) : '0%'}</td>
           <td>${chartBadge(ach)}</td>
         </tr>`;
@@ -5479,6 +5516,8 @@ function getChartBundle(kind) {
         <td>Rp ${fmt(tot)}</td>
         <td class="${tTot - tot <= 0 ? 'good' : 'bad'}">${tTot - tot <= 0 ? '+' : '−'}Rp ${fmt(Math.abs(tTot - tot))}</td>
         <td>${pct(tTot ? tot / tTot : 0)}</td>
+        <td>Rp ${fmt(totEstC)}</td>
+        <td>${tTot ? pct(totEstC / tTot) : '—'}</td>
         <td>100%</td>
         <td>${chartBadge(tTot ? tot / tTot : 0)}</td>
       </tr>
@@ -5494,7 +5533,8 @@ function getChartBundle(kind) {
         { label: 'Accessories Ach%', val: pct(tAcc ? acc / tAcc : 0) },
         { label: 'VAS Ach%', val: pct(tVas ? vas / tVas : 0) },
         { label: 'Attach Rate Acc/Dev', val: pct(dev ? acc / dev : 0) },
-        { label: 'Rasio VAS/Dev', val: pct(dev ? vas / dev : 0) }
+        { label: 'Rasio VAS/Dev', val: pct(dev ? vas / dev : 0) },
+        { label: 'Estimasi Akhir Total', val: `Rp ${fmt(totEstC)}` }
       ],
       insights,
       tableHtml,
@@ -5512,12 +5552,13 @@ function getChartBundle(kind) {
       const qProv = agg.qty.vasProv || 0;
       const tVas = getStoreTarget(s, period).targetVas || 0;
       const tot = ins + prov;
-      return { name: s.name, ins, prov, qIns, qProv, tot, tVas, ach: tVas ? tot / tVas : 0 };
+      return { name: s.name, ins, prov, qIns, qProv, tot, tVas, ach: tVas ? tot / tVas : 0, est: estOf(tot) };
     });
     const totIns = rows.reduce((a, r) => a + r.ins, 0);
     const totProv = rows.reduce((a, r) => a + r.prov, 0);
     const totVas = totIns + totProv;
     const totTarget = rows.reduce((a, r) => a + r.tVas, 0);
+    const totEstV = rows.reduce((a, r) => a + r.est, 0);
     const best = [...rows].sort((a, b) => b.tot - a.tot)[0];
 
     const conf1 = {
@@ -5526,7 +5567,8 @@ function getChartBundle(kind) {
         labels: rows.map(r => r.name),
         datasets: [
           { label: 'VAS Insurance', data: rows.map(r => r.ins), backgroundColor: '#0891b2', borderRadius: 4 },
-          { label: 'VAS Provider', data: rows.map(r => r.prov), backgroundColor: '#db2777', borderRadius: 4 }
+          { label: 'VAS Provider', data: rows.map(r => r.prov), backgroundColor: '#db2777', borderRadius: 4 },
+          ...(live ? [{ label: 'Estimasi Total VAS', data: rows.map(r => r.est), backgroundColor: 'rgba(16,185,129,0.6)', borderRadius: 4 }] : [])
         ]
       },
       options: baseChartOpts(false)
@@ -5547,7 +5589,7 @@ function getChartBundle(kind) {
     ].filter(Boolean);
 
     const tableHtml = `<div class="scrollx"><table>
-      <tr><th>Toko</th><th>VAS Insurance</th><th>QTY Ins</th><th>VAS Provider</th><th>QTY Prov</th><th>Total VAS</th><th>Target VAS</th><th>Ach%</th><th>Status</th></tr>
+      <tr><th>Toko</th><th>VAS Insurance</th><th>QTY Ins</th><th>VAS Provider</th><th>QTY Prov</th><th>Total VAS</th><th>Target VAS</th><th>Ach%</th><th>Estimasi Akhir</th><th>Est. Ach%</th><th>Status</th></tr>
       ${rows.map(r => `<tr>
         <td><b>${esc(r.name)}</b></td>
         <td>Rp ${fmt(r.ins)}</td>
@@ -5557,6 +5599,8 @@ function getChartBundle(kind) {
         <td><b>Rp ${fmt(r.tot)}</b></td>
         <td>Rp ${fmt(r.tVas)}</td>
         <td><b>${pct(r.ach)}</b></td>
+        <td><b>Rp ${fmt(r.est)}</b></td>
+        <td class="${r.tVas && r.est >= r.tVas ? 'good' : ''}">${r.tVas ? pct(r.est / r.tVas) : '—'}</td>
         <td>${chartBadge(r.ach)}</td>
       </tr>`).join('')}
       <tr style="font-weight:800;background:var(--surface-soft)">
@@ -5568,6 +5612,8 @@ function getChartBundle(kind) {
         <td>Rp ${fmt(totVas)}</td>
         <td>Rp ${fmt(totTarget)}</td>
         <td>${pct(totTarget ? totVas / totTarget : 0)}</td>
+        <td>Rp ${fmt(totEstV)}</td>
+        <td>${totTarget ? pct(totEstV / totTarget) : '—'}</td>
         <td>${chartBadge(totTarget ? totVas / totTarget : 0)}</td>
       </tr>
     </table></div>`;
@@ -5582,7 +5628,8 @@ function getChartBundle(kind) {
         { label: 'VAS Insurance', val: `Rp ${fmt(totIns)}` },
         { label: 'VAS Provider', val: `Rp ${fmt(totProv)}` },
         { label: 'Target VAS', val: `Rp ${fmt(totTarget)}` },
-        { label: 'Ach% VAS', val: pct(totTarget ? totVas / totTarget : 0) }
+        { label: 'Ach% VAS', val: pct(totTarget ? totVas / totTarget : 0) },
+        { label: 'Estimasi Akhir VAS', val: `Rp ${fmt(totEstV)}` }
       ],
       insights,
       tableHtml,
@@ -5601,6 +5648,7 @@ function getChartBundle(kind) {
     });
     const totAct = rows.reduce((a, r) => a + r.actual, 0);
     const totTgt = rows.reduce((a, r) => a + r.target, 0);
+    const totEstDv = rows.reduce((a, r) => a + r.est, 0);
     const sorted = [...rows].sort((a, b) => b.actual - a.actual);
     const best = sorted[0];
 
@@ -5610,7 +5658,8 @@ function getChartBundle(kind) {
         labels: rows.map(r => r.name),
         datasets: [
           { label: 'Target Device', data: rows.map(r => r.target), backgroundColor: '#cbd5e1', borderRadius: 4 },
-          { label: 'Actual Device', data: rows.map(r => r.actual), backgroundColor: CHART_PALETTE, borderRadius: 4 }
+          { label: 'Actual Device', data: rows.map(r => r.actual), backgroundColor: CHART_PALETTE, borderRadius: 4 },
+          ...(live ? [{ label: 'Estimasi Akhir', data: rows.map(r => r.est), backgroundColor: 'rgba(16,185,129,0.6)', borderRadius: 4 }] : [])
         ]
       },
       options: baseChartOpts(false)
@@ -5631,7 +5680,7 @@ function getChartBundle(kind) {
     ].filter(Boolean);
 
     const tableHtml = `<div class="scrollx"><table>
-      <tr><th>Toko</th><th>Target Device</th><th>Actual Device</th><th>Gap</th><th>Ach%</th><th>Est. Akhir</th><th>Kontribusi</th><th>Status</th></tr>
+      <tr><th>Toko</th><th>Target Device</th><th>Actual Device</th><th>Gap</th><th>Ach%</th><th>Est. Akhir</th><th>Est. Ach%</th><th>Kontribusi</th><th>Status</th></tr>
       ${rows.map(r => `<tr>
         <td><b>${esc(r.name)}</b></td>
         <td>Rp ${fmt(r.target)}</td>
@@ -5639,6 +5688,7 @@ function getChartBundle(kind) {
         <td class="${r.gap <= 0 ? 'good' : 'bad'}">${r.gap <= 0 ? '+' : '−'}Rp ${fmt(Math.abs(r.gap))}</td>
         <td><b>${pct(r.ach)}</b></td>
         <td>Rp ${fmt(r.est)}</td>
+        <td class="${r.target && r.est >= r.target ? 'good' : ''}"><b>${r.target ? pct(r.est / r.target) : '—'}</b></td>
         <td>${totAct ? pct(r.actual / totAct) : '0%'}</td>
         <td>${chartBadge(r.ach)}</td>
       </tr>`).join('')}
@@ -5648,7 +5698,8 @@ function getChartBundle(kind) {
         <td>Rp ${fmt(totAct)}</td>
         <td class="${totTgt - totAct <= 0 ? 'good' : 'bad'}">${totTgt - totAct <= 0 ? '+' : '−'}Rp ${fmt(Math.abs(totTgt - totAct))}</td>
         <td>${pct(totTgt ? totAct / totTgt : 0)}</td>
-        <td>—</td>
+        <td>Rp ${fmt(totEstDv)}</td>
+        <td>${totTgt ? pct(totEstDv / totTgt) : '—'}</td>
         <td>100%</td>
         <td>${chartBadge(totTgt ? totAct / totTgt : 0)}</td>
       </tr>
@@ -5663,6 +5714,7 @@ function getChartBundle(kind) {
         { label: 'Total Device', val: `Rp ${fmt(totAct)}` },
         { label: 'Target Device', val: `Rp ${fmt(totTgt)}` },
         { label: 'Ach% Device', val: pct(totTgt ? totAct / totTgt : 0) },
+        { label: 'Estimasi Akhir Device', val: `Rp ${fmt(totEstDv)}` },
         { label: 'Top Toko Device', val: best ? best.name : '—' }
       ],
       insights,
@@ -5776,7 +5828,7 @@ function getChartBundle(kind) {
     const storeRows = storesF.map(s => {
       const agg = aggregateRawByBrand(rawAgg.filter(r => r.sn === s.name && matchPeriod(r.d, period)));
       const tot = BRAND_COLS.reduce((a, b) => a + (agg.val[b.key] || 0), 0);
-      return { name: s.name, val: agg.val, tot };
+      return { name: s.name, val: agg.val, tot, est: estOf(tot) };
     });
     const datasets = BRAND_COLS.map((b, i) => ({
       label: b.label,
@@ -5785,6 +5837,7 @@ function getChartBundle(kind) {
       stack: 's'
     }));
     const grandTot = storeRows.reduce((a, r) => a + r.tot, 0);
+    const grandEst = storeRows.reduce((a, r) => a + r.est, 0);
 
     const conf1 = {
       type: 'bar',
@@ -5799,20 +5852,28 @@ function getChartBundle(kind) {
     const insights = storeRows.map(sr => {
       const topB = [...BRAND_COLS].sort((a, b) => (sr.val[b.key] || 0) - (sr.val[a.key] || 0))[0];
       const topVal = topB ? (sr.val[topB.key] || 0) : 0;
-      return `<b>${esc(sr.name)}</b>: total Rp ${fmt(sr.tot)} — didominasi oleh <b>${topB ? esc(topB.label) : '-'}</b> (${sr.tot ? pct(topVal / sr.tot) : '0%'}).`;
+      return `<b>${esc(sr.name)}</b>: total Rp ${fmt(sr.tot)} — didominasi oleh <b>${topB ? esc(topB.label) : '-'}</b> (${sr.tot ? pct(topVal / sr.tot) : '0%'})${live ? ` · estimasi akhir <b>Rp ${fmt(sr.est)}</b>` : ''}.`;
     });
 
     const tableHtml = `<div class="scrollx"><table>
-      <tr><th>Toko</th>${BRAND_COLS.map(b => `<th>${esc(b.label)}</th>`).join('')}<th>Total</th></tr>
+      <tr><th>Toko</th>${BRAND_COLS.map(b => `<th>${esc(b.label)}</th>`).join('')}<th>Total</th><th>Estimasi Akhir</th></tr>
       ${storeRows.map(sr => `<tr>
         <td><b>${esc(sr.name)}</b></td>
         ${BRAND_COLS.map(b => `<td>${sr.val[b.key] ? `Rp ${fmt(sr.val[b.key])}` : '<span class="muted">0</span>'}</td>`).join('')}
         <td><b>Rp ${fmt(sr.tot)}</b></td>
+        <td><b>Rp ${fmt(sr.est)}</b></td>
       </tr>`).join('')}
       <tr style="font-weight:800;background:var(--surface-soft)">
         <td>Total</td>
         ${BRAND_COLS.map(b => `<td>Rp ${fmt(brandTotals[b.key])}</td>`).join('')}
         <td>Rp ${fmt(grandTot)}</td>
+        <td>Rp ${fmt(grandEst)}</td>
+      </tr>
+      <tr style="font-weight:800;background:var(--accent-soft)">
+        <td>📈 Estimasi Akhir</td>
+        ${BRAND_COLS.map(b => `<td>Rp ${fmt(estOf(brandTotals[b.key]))}</td>`).join('')}
+        <td>Rp ${fmt(grandEst)}</td>
+        <td>Rp ${fmt(grandEst)}</td>
       </tr>
     </table></div>`;
 
@@ -5823,6 +5884,7 @@ function getChartBundle(kind) {
       panel2Title: '',
       kpis: [
         { label: 'Total Matriks', val: `Rp ${fmt(grandTot)}` },
+        { label: 'Estimasi Akhir', val: `Rp ${fmt(grandEst)}` },
         { label: 'Jumlah Toko', val: `${storeRows.length} toko` },
         { label: 'Kategori Brand', val: `${BRAND_COLS.length} segmen` }
       ],
