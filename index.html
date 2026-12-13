@@ -6043,9 +6043,49 @@ function getChartBundle(kind) {
       </tr>
     </table></div>`;
 
+    // ===== Month vs Month per Brand (tambahan di bawah tabel utama) =====
+    const monthsSetB = new Set(getActiveMonthList());
+    rawAgg.forEach(r => { if (r.d) monthsSetB.add(ym(r.d)); });
+    const monthsSortedB = Array.from(monthsSetB).filter(Boolean).sort();
+    const brandMonthly = BRAND_COLS.map(b => ({ key: b.key, label: b.label, icon: b.icon, byM: {} }));
+    monthsSortedB.forEach(mp => {
+      const mRowsB = rawAgg.filter(r => matchPeriod(r.d, mp) && (!gStoreSel || activeStoreNames.has(r.sn)));
+      const mAggB = aggregateRawByBrand(mRowsB);
+      brandMonthly.forEach(bm => { bm.byM[mp] = { val: mAggB.val[bm.key] || 0, qty: mAggB.qty[bm.key] || 0 }; });
+    });
+    brandMonthly.forEach(bm => { bm.total = monthsSortedB.reduce((a, mp) => a + bm.byM[mp].val, 0); });
+    brandMonthly.sort((a, b) => b.total - a.total);
+    const monthTotalsB = monthsSortedB.map(mp => brandMonthly.reduce((a, bm) => a + bm.byM[mp].val, 0));
+    const grandTotalB = monthTotalsB.reduce((a, v) => a + v, 0);
+
+    const momCell = (bm, mp, idx) => {
+      const cur = bm.byM[mp].val;
+      if (idx === 0) return `<td><b>Rp ${fmt(cur)}</b><div class="muted" style="font-size:11px">${fmt(bm.byM[mp].qty)} unit</div></td>`;
+      const prevMp = monthsSortedB[idx - 1], prev = bm.byM[prevMp].val;
+      const d = cur - prev, dp = prev > 0 ? d / prev : null;
+      return `<td><b>Rp ${fmt(cur)}</b><div class="muted" style="font-size:11px">${fmt(bm.byM[mp].qty)} unit</div><div class="${d >= 0 ? 'good' : 'bad'}" style="font-size:11px">${d >= 0 ? '▲' : '▼'} Rp ${fmt(Math.abs(d))}${dp !== null ? ` (${dp >= 0 ? '+' : '−'}${Math.abs(dp * 100).toFixed(1)}%)` : ''}</div></td>`;
+    };
+    const momHead = monthsSortedB.map(mp => `<th>${esc(formatPeriodLabel(mp))}</th>`).join('');
+    const momTable = monthsSortedB.length > 1 ? `<div class="sub" style="margin-top:18px"><span><b>📆 Month vs Month per Brand</b> — tren omzet &amp; unit tiap brand/segmen antar bulan beserta perubahan (▲/▼ = naik/turun dari bulan sebelumnya)</span></div><div class="scrollx"><table>
+      <tr><th>Brand / Segmen</th>${momHead}<th>Total</th></tr>
+      ${brandMonthly.map(bm => `<tr><td>${bm.icon} <b>${esc(bm.label)}</b></td>${monthsSortedB.map((mp, idx) => momCell(bm, mp, idx)).join('')}<td><b>Rp ${fmt(bm.total)}</b></td></tr>`).join('')}
+      <tr style="font-weight:800;background:var(--surface-soft)"><td>Total Semua Brand</td>${monthsSortedB.map((mp, idx) => {
+        const cur = monthTotalsB[idx];
+        if (idx === 0) return `<td>Rp ${fmt(cur)}</td>`;
+        const prev = monthTotalsB[idx - 1], d = cur - prev, dp = prev > 0 ? d / prev : null;
+        return `<td><div>Rp ${fmt(cur)}</div><div class="${d >= 0 ? 'good' : 'bad'}" style="font-size:11px">${d >= 0 ? '▲' : '▼'} Rp ${fmt(Math.abs(d))}${dp !== null ? ` (${dp >= 0 ? '+' : '−'}${Math.abs(dp * 100).toFixed(1)}%)` : ''}</div></td>`;
+      }).join('')}<td>Rp ${fmt(grandTotalB)}</td></tr>
+    </table></div>` : `<div class="sub" style="margin-top:18px"><span class="muted">📆 Month vs Month per Brand belum tersedia — data yang ada baru mencakup satu bulan.</span></div>`;
+
+    if (monthsSortedB.length > 1) {
+      const dAll = monthTotalsB[monthTotalsB.length - 1] - monthTotalsB[monthTotalsB.length - 2];
+      const dpAll = monthTotalsB[monthTotalsB.length - 2] > 0 ? dAll / monthTotalsB[monthTotalsB.length - 2] : null;
+      insights.push(`📆 Month vs Month seluruh brand (${esc(formatPeriodLabel(monthsSortedB[monthsSortedB.length - 2]))} → ${esc(formatPeriodLabel(monthsSortedB[monthsSortedB.length - 1]))}): ${dAll >= 0 ? 'naik' : 'turun'} <b>Rp ${fmt(Math.abs(dAll))}</b>${dpAll !== null ? ` (${dpAll >= 0 ? '+' : '−'}${Math.abs(dpAll * 100).toFixed(1)}%)` : ''}.`);
+    }
+
     return {
       title: `Penjualan By Brand (${scopeLabel})`,
-      desc: 'Mengurutkan performa setiap brand smartphone dan segmen aksesoris/VAS dari omzet tertinggi ke terendah beserta perbandingan target brand, volume unit, dan nilai rata-rata per unit (ASP).',
+      desc: 'Mengurutkan performa setiap brand smartphone dan segmen aksesoris/VAS dari omzet tertinggi ke terendah beserta perbandingan target brand, volume unit, dan nilai rata-rata per unit (ASP). Di bawah tabel utama juga tersedia perbandingan Month vs Month per brand.',
       panel1Title: 'Actual vs Target per Brand',
       panel2Title: 'Market Share Internal per Brand',
       kpis: [
@@ -6055,7 +6095,7 @@ function getChartBundle(kind) {
         { label: 'Share Brand #1', val: topBrand && totVal ? pct(topBrand.val / totVal) : '0%' }
       ],
       insights,
-      tableHtml,
+      tableHtml: tableHtml + momTable,
       conf1,
       conf2
     };
