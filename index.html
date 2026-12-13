@@ -4783,6 +4783,8 @@ const CHART_TABS = [
   { key: 'actual_vs_target', label: 'Actual vs Target', icon: '🎯' },
   { key: 'month_to_month', label: 'Month to Month', icon: '📆' },
   { key: 'daily_trend', label: 'Tren Harian', icon: '📈' },
+  { key: 'gap_week', label: 'Gap by Week', icon: '🗓️' },
+  { key: 'gap_wow', label: 'Gap W vs W (4 Minggu Terakhir)', icon: '🔁' },
   { key: 'fl', label: 'Per FL', icon: '👤' },
   { key: 'store', label: 'Per Toko', icon: '🏪' },
   { key: 'category_mix', label: 'Komposisi Kategori', icon: '🥧' },
@@ -4991,6 +4993,239 @@ function getChartBundle(kind) {
       ],
       insights,
       tableHtml,
+      conf1,
+      conf2
+    };
+  }
+
+  if (kind === 'gap_week') {
+    let wp = period;
+    if (wp === 'ALL') { const ms = getActiveMonthList().filter(m => rawAgg.some(r => ym(r.d) === m)); wp = ms.length ? ms[ms.length - 1] : localYM(); }
+    const wpr = periodProgress(wp), days = wpr.days, elapsed = wpr.elapsed, wLive = elapsed > 0 && wpr.left > 0;
+    const nW = days > 28 ? 5 : 4;
+    const weeks = Array.from({ length: nW }, (_, i) => {
+      const st = i * 7 + 1, en = i === nW - 1 ? days : (i + 1) * 7;
+      const stt = en <= elapsed ? 'done' : st <= elapsed ? 'run' : 'next';
+      return { i, label: 'W' + (i + 1), st, en, len: en - st + 1, stt, tgt: 0, act: 0, qty: 0, est: null };
+    });
+    const mRows = rawAgg.filter(r => r.d && ym(r.d) === wp);
+    const sRows = storesF.map(s => {
+      const t = getStoreTarget(s, wp), tgt = t.targetDevice + t.targetAcc + t.targetVas, perDay = days ? tgt / days : 0;
+      const w = weeks.map(wk => ({ tgt: perDay * wk.len, act: 0, qty: 0 }));
+      mRows.filter(r => norm(r.sn) === norm(s.name)).forEach(r => {
+        const d = +String(r.d).slice(8, 10) || 1, wi = Math.min(Math.floor((d - 1) / 7), nW - 1);
+        w[wi].act += +r.v || 0; w[wi].qty += +r.q || 0;
+      });
+      return { name: s.name, tgt, w, act: w.reduce((a, x) => a + x.act, 0), qty: w.reduce((a, x) => a + x.qty, 0) };
+    });
+    weeks.forEach(wk => {
+      sRows.forEach(sr => { wk.tgt += sr.w[wk.i].tgt; wk.act += sr.w[wk.i].act; wk.qty += sr.w[wk.i].qty; });
+      wk.gap = wk.tgt - wk.act; wk.ach = wk.tgt ? wk.act / wk.tgt : 0;
+      if (wk.stt === 'done') wk.est = wk.act;
+      else if (wk.stt === 'run') wk.est = wk.act / Math.max(elapsed - wk.st + 1, 1) * wk.len;
+    });
+    let cT = 0, cA = 0;
+    weeks.forEach(wk => { cT += wk.tgt; cA += wk.act; wk.cumGap = cT - cA; });
+    const totTgt = weeks.reduce((a, w) => a + w.tgt, 0), totAct = weeks.reduce((a, w) => a + w.act, 0), totQty = weeks.reduce((a, w) => a + w.qty, 0);
+    const totEst = wLive ? totAct / elapsed * days : totAct, totGap = totTgt - totAct, need = wpr.left > 0 ? Math.max(totGap, 0) / wpr.left : 0;
+    const runW = weeks.find(w => w.stt === 'run');
+    const doneW = weeks.filter(w => w.stt === 'done' && w.tgt > 0);
+    const worstW = [...doneW].sort((a, b) => a.ach - b.ach)[0], bestW = [...doneW].sort((a, b) => b.ach - a.ach)[0];
+    const gapCell = g => `<td class="${g <= 0 ? 'good' : 'bad'}">${g <= 0 ? '+' : '−'}Rp ${fmt(Math.abs(g))}</td>`;
+    const stBadge = w => w.stt === 'done' ? (w.ach >= 1 ? '<span class="badge good">TERCAPAI</span>' : '<span class="badge bad">DI BAWAH TARGET</span>') : w.stt === 'run' ? '<span class="badge warn">BERJALAN</span>' : '<span class="badge" style="background:var(--surface-soft);color:var(--sub)">BELUM</span>';
+    const rangeTxt = w => `${w.st}–${w.en} ${(BULAN_ID[+wp.slice(5, 7) - 1] || '').slice(0, 3)}`;
+
+    const conf1 = {
+      type: 'bar',
+      data: {
+        labels: weeks.map(w => `${w.label} (${w.st}–${w.en})`),
+        datasets: [
+          { label: 'Target Minggu', data: weeks.map(w => w.tgt), backgroundColor: '#cbd5e1', borderRadius: 4 },
+          { label: 'Actual', data: weeks.map(w => w.stt === 'next' ? null : w.act), backgroundColor: '#1d4ed8', borderRadius: 4 },
+          ...(wLive ? [{ label: 'Estimasi Minggu Berjalan', data: weeks.map(w => w.stt === 'run' ? w.est : null), backgroundColor: 'rgba(16,185,129,0.6)', borderRadius: 4 }] : [])
+        ]
+      },
+      options: baseChartOpts(false)
+    };
+    const conf2 = {
+      type: 'bar',
+      data: {
+        labels: weeks.map(w => `${w.label} (${w.st}–${w.en})`),
+        datasets: sRows.map((sr, i) => ({ label: sr.name, data: weeks.map(w => w.stt === 'next' ? 0 : Math.round(sr.w[w.i].tgt - sr.w[w.i].act)), backgroundColor: CHART_PALETTE[i % CHART_PALETTE.length], stack: 'gap' }))
+      },
+      options: baseChartOpts(true)
+    };
+
+    const insights = [
+      `Periode <b>${esc(formatPeriodLabel(wp))}</b> dibagi ${nW} minggu (W1–W${nW}); target tiap toko dibagi rata per hari lalu dikali jumlah hari di minggu itu. Total target <b>Rp ${fmt(totTgt)}</b>, actual <b>Rp ${fmt(totAct)}</b>, gap <b class="${totGap <= 0 ? 'good' : 'bad'}">${totGap <= 0 ? '+' : '−'}Rp ${fmt(Math.abs(totGap))}</b>.`,
+      runW ? `Minggu berjalan <b>${runW.label} (${esc(rangeTxt(runW))})</b>: actual <b>Rp ${fmt(runW.act)}</b> dari target Rp ${fmt(runW.tgt)} (${pct(runW.ach)}), estimasi akhir minggu <b>Rp ${fmt(runW.est)}</b> (${runW.tgt ? pct(runW.est / runW.tgt) : '—'}).` : '',
+      worstW && doneW.length > 1 ? `Minggu paling lemah: <b>${worstW.label}</b> (${pct(worstW.ach)}, gap Rp ${fmt(Math.max(worstW.gap, 0))}); terbaik: <b>${bestW.label}</b> (${pct(bestW.ach)}).` : '',
+      wLive ? `Sisa <b>${wpr.left} hari</b>: perlu rata-rata <b>Rp ${fmt(need)}/hari</b> untuk menutup gap. Estimasi akhir bulan <b>Rp ${fmt(totEst)}</b> (${totTgt ? pct(totEst / totTgt) : '—'} dari target).` : ''
+    ].filter(Boolean);
+
+    const weekHead = weeks.map(w => `<th>${w.label}<br><span style="font-weight:500;font-size:10.5px">${esc(rangeTxt(w))}</span></th>`).join('');
+    const sumTable = `<div class="sub"><span><b>1) Ringkasan All Store per Minggu</b> — gap = target − actual (hijau + = lebih dari target, merah − = kurang)</span></div><div class="scrollx"><table>
+      <tr><th>Minggu</th><th>Tanggal</th><th>Hari</th><th>Target</th><th>Actual</th><th>Gap</th><th>Ach%</th><th>Unit</th><th>Estimasi</th><th>Est. %</th><th>Gap Kumulatif</th><th>Status</th></tr>
+      ${weeks.map(w => `<tr>
+        <td><b>${w.label}</b></td><td>${esc(rangeTxt(w))}</td><td>${w.len}</td>
+        <td>Rp ${fmt(w.tgt)}</td><td><b>${w.stt === 'next' ? '—' : 'Rp ' + fmt(w.act)}</b></td>
+        ${w.stt === 'next' ? `<td class="muted">—</td>` : gapCell(w.gap)}
+        <td>${w.stt === 'next' ? '—' : `<b>${pct(w.ach)}</b>`}</td><td>${w.stt === 'next' ? '—' : fmt(w.qty)}</td>
+        <td>${w.est === null ? '—' : 'Rp ' + fmt(w.est)}</td><td>${w.est === null || !w.tgt ? '—' : pct(w.est / w.tgt)}</td>
+        ${w.stt === 'next' ? '<td class="muted">—</td>' : gapCell(w.cumGap)}
+        <td>${stBadge(w)}</td></tr>`).join('')}
+      <tr style="font-weight:800;background:var(--surface-soft)"><td>Total</td><td>1–${days}</td><td>${days}</td><td>Rp ${fmt(totTgt)}</td><td>Rp ${fmt(totAct)}</td>${gapCell(totGap)}<td>${totTgt ? pct(totAct / totTgt) : '—'}</td><td>${fmt(totQty)}</td><td>Rp ${fmt(totEst)}</td><td>${totTgt ? pct(totEst / totTgt) : '—'}</td><td>—</td><td>—</td></tr>
+    </table></div>`;
+    const cell = (sr, w) => {
+      const x = sr.w[w.i];
+      if (w.stt === 'next') return `<td><div class="muted">Target ${fmt(x.tgt)}</div><div class="muted" style="font-size:11px">belum berjalan</div></td>`;
+      const g = x.tgt - x.act;
+      return `<td><div><b>${fmt(x.act)}</b></div><div class="muted" style="font-size:11px">T ${fmt(x.tgt)}</div><div class="${g <= 0 ? 'good' : 'bad'}" style="font-size:11px">${g <= 0 ? '+' : '−'}${fmt(Math.abs(g))} · ${x.tgt ? pct(x.act / x.tgt) : '—'}</div></td>`;
+    };
+    const matrix = `<div class="sub" style="margin-top:18px"><span><b>2) Detail per Toko × Minggu</b> — tiap sel: <b>Actual</b> / T = target minggu / gap · Ach%</span></div><div class="scrollx"><table>
+      <tr><th>Toko</th><th>Target Bulan</th>${weekHead}<th>Total Actual</th><th>Gap</th><th>Ach%</th><th>Estimasi</th><th>Est. %</th></tr>
+      ${sRows.map(sr => { const g = sr.tgt - sr.act, e = wLive ? sr.act / elapsed * days : sr.act; return `<tr><td><b>${esc(sr.name)}</b></td><td>Rp ${fmt(sr.tgt)}</td>${weeks.map(w => cell(sr, w)).join('')}<td><b>Rp ${fmt(sr.act)}</b></td>${gapCell(g)}<td><b>${sr.tgt ? pct(sr.act / sr.tgt) : '—'}</b></td><td>Rp ${fmt(e)}</td><td>${sr.tgt ? pct(e / sr.tgt) : '—'}</td></tr>`; }).join('')}
+      <tr style="font-weight:800;background:var(--surface-soft)"><td>TOTAL ALL STORE</td><td>Rp ${fmt(totTgt)}</td>${weeks.map(w => w.stt === 'next' ? `<td class="muted">T ${fmt(w.tgt)}</td>` : `<td><div>${fmt(w.act)}</div><div class="muted" style="font-size:11px">T ${fmt(w.tgt)}</div><div class="${w.gap <= 0 ? 'good' : 'bad'}" style="font-size:11px">${w.gap <= 0 ? '+' : '−'}${fmt(Math.abs(w.gap))} · ${w.tgt ? pct(w.ach) : '—'}</div></td>`).join('')}<td>Rp ${fmt(totAct)}</td>${gapCell(totGap)}<td>${totTgt ? pct(totAct / totTgt) : '—'}</td><td>Rp ${fmt(totEst)}</td><td>${totTgt ? pct(totEst / totTgt) : '—'}</td></tr>
+    </table></div>`;
+    const unitTbl = `<div class="sub" style="margin-top:18px"><span><b>3) Unit Terjual per Toko × Minggu</b></span></div><div class="scrollx"><table>
+      <tr><th>Toko</th>${weekHead}<th>Total Unit</th></tr>
+      ${sRows.map(sr => `<tr><td><b>${esc(sr.name)}</b></td>${weeks.map(w => `<td>${w.stt === 'next' ? '—' : fmt(sr.w[w.i].qty)}</td>`).join('')}<td><b>${fmt(sr.qty)}</b></td></tr>`).join('')}
+      <tr style="font-weight:800;background:var(--surface-soft)"><td>Total</td>${weeks.map(w => `<td>${w.stt === 'next' ? '—' : fmt(w.qty)}</td>`).join('')}<td>${fmt(totQty)}</td></tr>
+    </table></div>`;
+
+    return {
+      title: `Gap by Week — All Store (${scopeLabel})`,
+      desc: 'Membagi bulan menjadi minggu (W1 = tgl 1–7, W2 = 8–14, W3 = 15–21, W4 = 22–28, W5 = 29–akhir) lalu membandingkan target mingguan (target bulanan dibagi rata per hari) dengan actual penjualan. Grafik kiri: Target vs Actual vs Estimasi per minggu. Grafik kanan: gap per toko per minggu (positif = kurang dari target, negatif = melebihi). Tabel di bawah memuat angka lengkap per minggu dan per toko.',
+      panel1Title: 'Target vs Actual vs Estimasi per Minggu (All Store)',
+      panel2Title: 'Gap per Toko per Minggu (target − actual)',
+      kpis: [
+        { label: 'Target Bulan', val: `Rp ${fmt(totTgt)}` },
+        { label: 'Actual MTD', val: `Rp ${fmt(totAct)}` },
+        { label: 'Gap MTD', val: `${totGap <= 0 ? '+' : '−'}Rp ${fmt(Math.abs(totGap))}`, cls: totGap <= 0 ? 'good' : 'bad' },
+        { label: 'Estimasi Akhir', val: `Rp ${fmt(totEst)}` },
+        { label: 'Butuh / Hari (sisa)', val: wLive ? `Rp ${fmt(need)}` : '—' },
+        { label: 'Minggu Berjalan', val: runW ? `${runW.label} · ${pct(runW.ach)}` : '—' }
+      ],
+      insights,
+      tableHtml: sumTable + matrix + unitTbl,
+      conf1,
+      conf2
+    };
+  }
+
+  if (kind === 'gap_wow') {
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const toYMD = dt => dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+    const addDays = (dt, n) => { const r = new Date(dt); r.setDate(r.getDate() + n); return r; };
+    const dayList = (start, end) => { const out = []; let c = new Date(start); while (c <= end) { out.push(toYMD(c)); c = addDays(c, 1); } return out; };
+    const monDays = mp => { const [y, m] = mp.split('-').map(Number); return new Date(y, m, 0).getDate(); };
+    const dailyTarget = (store, dateStr) => {
+      const mp = ym(dateStr);
+      const t = getStoreTarget(store, mp);
+      const sum = (+t.targetDevice || 0) + (+t.targetAcc || 0) + (+t.targetVas || 0);
+      const dd = monDays(mp);
+      return dd ? sum / dd : 0;
+    };
+    const nW = 4;
+    const weeks = Array.from({ length: nW }, (_, i) => {
+      const offset = (nW - 1 - i) * 7;
+      const end = addDays(today, -offset);
+      const start = addDays(end, -6);
+      const days = dayList(start, end);
+      const isCur = i === nW - 1;
+      return { i, label: isCur ? 'Minggu Ini' : `${nW - 1 - i} Minggu Lalu`, startStr: toYMD(start), endStr: toYMD(end), days, stt: isCur ? 'run' : 'done', tgt: 0, act: 0, qty: 0 };
+    });
+    const sRows = storesF.map(s => {
+      const w = weeks.map(wk => {
+        let tgt = 0, act = 0, qty = 0;
+        wk.days.forEach(dStr => { tgt += dailyTarget(s, dStr); });
+        rawAgg.forEach(r => { if (r.d && wk.days.includes(r.d) && norm(r.sn) === norm(s.name)) { act += +r.v || 0; qty += +r.q || 0; } });
+        return { tgt, act, qty };
+      });
+      return { name: s.name, w, act: w.reduce((a, x) => a + x.act, 0), tgt: w.reduce((a, x) => a + x.tgt, 0), qty: w.reduce((a, x) => a + x.qty, 0) };
+    });
+    weeks.forEach(wk => {
+      sRows.forEach(sr => { wk.tgt += sr.w[wk.i].tgt; wk.act += sr.w[wk.i].act; wk.qty += sr.w[wk.i].qty; });
+      wk.gap = wk.tgt - wk.act;
+      wk.ach = wk.tgt ? wk.act / wk.tgt : 0;
+    });
+    weeks.forEach((wk, i) => {
+      const prev = i > 0 ? weeks[i - 1] : null;
+      wk.wowAct = prev ? wk.act - prev.act : null;
+      wk.wowPct = prev && prev.act > 0 ? (wk.act - prev.act) / prev.act : null;
+      wk.wowGap = prev ? wk.gap - prev.gap : null;
+    });
+    const totTgt = weeks.reduce((a, w) => a + w.tgt, 0), totAct = weeks.reduce((a, w) => a + w.act, 0), totQty = weeks.reduce((a, w) => a + w.qty, 0), totGap = totTgt - totAct;
+    const curW = weeks[nW - 1], prevW = weeks[nW - 2];
+    const bestW = [...weeks].sort((a, b) => b.ach - a.ach)[0], worstW = [...weeks].sort((a, b) => a.ach - b.ach)[0];
+    const rangeTxt = w => `${w.startStr.slice(8, 10)}–${w.endStr.slice(8, 10)} ${(BULAN_ID[+w.endStr.slice(5, 7) - 1] || '').slice(0, 3)}`;
+    const gapCell = g => `<td class="${g <= 0 ? 'good' : 'bad'}">${g <= 0 ? '+' : '−'}Rp ${fmt(Math.abs(g))}</td>`;
+    const wowActCell = (v, p) => v === null ? '<td class="muted">—</td>' : `<td class="${v >= 0 ? 'good' : 'bad'}">${v >= 0 ? '▲' : '▼'} Rp ${fmt(Math.abs(v))}${p !== null ? ` (${v >= 0 ? '+' : '−'}${Math.abs(p * 100).toFixed(1)}%)` : ''}</td>`;
+    const wowGapCell = v => v === null ? '<td class="muted">—</td>' : `<td class="${v <= 0 ? 'good' : 'bad'}">${v <= 0 ? '▼' : '▲'} Rp ${fmt(Math.abs(v))}</td>`;
+
+    const conf1 = {
+      type: 'bar',
+      data: {
+        labels: weeks.map(w => `${w.label} (${rangeTxt(w)})`),
+        datasets: [
+          { label: 'Target Minggu', data: weeks.map(w => w.tgt), backgroundColor: '#cbd5e1', borderRadius: 4 },
+          { label: 'Actual', data: weeks.map(w => w.act), backgroundColor: weeks.map(w => w.stt === 'run' ? 'rgba(16,185,129,0.75)' : '#1d4ed8'), borderRadius: 4 }
+        ]
+      },
+      options: baseChartOpts(false)
+    };
+    const conf2 = {
+      type: 'bar',
+      data: {
+        labels: weeks.map(w => `${w.label} (${rangeTxt(w)})`),
+        datasets: sRows.map((sr, i) => ({ label: sr.name, data: weeks.map(w => Math.round(sr.w[w.i].tgt - sr.w[w.i].act)), backgroundColor: CHART_PALETTE[i % CHART_PALETTE.length], stack: 'gap' }))
+      },
+      options: baseChartOpts(true)
+    };
+
+    const insights = [
+      `Membandingkan <b>4 minggu terakhir secara rolling</b> dari <b>${esc(rangeTxt(weeks[0]))}</b> s/d <b>${esc(rangeTxt(curW))}</b> (hari ini) — tidak terikat tanggal 1/8/15/22 kalender bulan, jadi bisa melewati batas bulan. Target harian tiap toko = target bulanan dibagi jumlah hari di bulan terkait. Total target 4 minggu <b>Rp ${fmt(totTgt)}</b>, actual <b>Rp ${fmt(totAct)}</b>, gap <b class="${totGap <= 0 ? 'good' : 'bad'}">${totGap <= 0 ? '+' : '−'}Rp ${fmt(Math.abs(totGap))}</b>.`,
+      `<b>${esc(curW.label)}</b> (${esc(rangeTxt(curW))}, masih berjalan s/d hari ini): actual <b>Rp ${fmt(curW.act)}</b> dari target Rp ${fmt(curW.tgt)} (${pct(curW.ach)}).`,
+      prevW ? `Dibanding minggu sebelumnya (${esc(prevW.label)}): actual ${curW.wowAct >= 0 ? 'naik' : 'turun'} <b>Rp ${fmt(Math.abs(curW.wowAct))}</b>${curW.wowPct !== null ? ` (${curW.wowPct >= 0 ? '+' : '−'}${Math.abs(curW.wowPct * 100).toFixed(1)}%)` : ''}; gap ${curW.wowGap <= 0 ? 'mengecil' : 'melebar'} <b>Rp ${fmt(Math.abs(curW.wowGap))}</b>.` : '',
+      `Minggu terbaik: <b>${esc(bestW.label)}</b> (${pct(bestW.ach)}); minggu terlemah: <b>${esc(worstW.label)}</b> (${pct(worstW.ach)}, gap Rp ${fmt(Math.max(worstW.gap, 0))}).`
+    ].filter(Boolean);
+
+    const weekHead = weeks.map(w => `<th>${esc(w.label)}<br><span style="font-weight:500;font-size:10.5px">${esc(rangeTxt(w))}</span></th>`).join('');
+    const sumTable = `<div class="sub"><span><b>1) Ringkasan All Store — Week vs Week (4 Minggu Terakhir, Rolling)</b> — gap = target − actual · WoW = perubahan dari minggu sebelumnya</span></div><div class="scrollx"><table>
+      <tr><th>Minggu</th><th>Tanggal</th><th>Target</th><th>Actual</th><th>Gap</th><th>Ach%</th><th>Unit</th><th>WoW Actual</th><th>WoW Gap</th><th>Status</th></tr>
+      ${weeks.map(w => `<tr>
+        <td><b>${esc(w.label)}</b></td><td>${esc(rangeTxt(w))}</td>
+        <td>Rp ${fmt(w.tgt)}</td><td><b>Rp ${fmt(w.act)}</b></td>
+        ${gapCell(w.gap)}<td><b>${pct(w.ach)}</b></td><td>${fmt(w.qty)}</td>
+        ${wowActCell(w.wowAct, w.wowPct)}${wowGapCell(w.wowGap)}
+        <td>${w.stt === 'run' ? '<span class="badge warn">BERJALAN</span>' : (w.ach >= 1 ? '<span class="badge good">TERCAPAI</span>' : '<span class="badge bad">DI BAWAH TARGET</span>')}</td></tr>`).join('')}
+      <tr style="font-weight:800;background:var(--surface-soft)"><td>Total</td><td>${esc(rangeTxt(weeks[0]))} → ${esc(rangeTxt(curW))}</td><td>Rp ${fmt(totTgt)}</td><td>Rp ${fmt(totAct)}</td>${gapCell(totGap)}<td>${totTgt ? pct(totAct / totTgt) : '—'}</td><td>${fmt(totQty)}</td><td>—</td><td>—</td><td>—</td></tr>
+    </table></div>`;
+    const cell = (sr, w) => {
+      const x = sr.w[w.i], g = x.tgt - x.act;
+      return `<td><div><b>${fmt(x.act)}</b></div><div class="muted" style="font-size:11px">T ${fmt(x.tgt)}</div><div class="${g <= 0 ? 'good' : 'bad'}" style="font-size:11px">${g <= 0 ? '+' : '−'}${fmt(Math.abs(g))} · ${x.tgt ? pct(x.act / x.tgt) : '—'}</div></td>`;
+    };
+    const matrix = `<div class="sub" style="margin-top:18px"><span><b>2) Detail per Toko × Minggu (Week vs Week)</b> — tiap sel: <b>Actual</b> / T = target minggu / gap · Ach%</span></div><div class="scrollx"><table>
+      <tr><th>Toko</th>${weekHead}<th>Total Actual</th><th>Gap</th><th>Ach%</th></tr>
+      ${sRows.map(sr => { const g = sr.tgt - sr.act; return `<tr><td><b>${esc(sr.name)}</b></td>${weeks.map(w => cell(sr, w)).join('')}<td><b>Rp ${fmt(sr.act)}</b></td>${gapCell(g)}<td><b>${sr.tgt ? pct(sr.act / sr.tgt) : '—'}</b></td></tr>`; }).join('')}
+      <tr style="font-weight:800;background:var(--surface-soft)"><td>TOTAL ALL STORE</td>${weeks.map(w => `<td><div>${fmt(w.act)}</div><div class="muted" style="font-size:11px">T ${fmt(w.tgt)}</div><div class="${w.gap <= 0 ? 'good' : 'bad'}" style="font-size:11px">${w.gap <= 0 ? '+' : '−'}${fmt(Math.abs(w.gap))} · ${w.tgt ? pct(w.ach) : '—'}</div></td>`).join('')}<td>Rp ${fmt(totAct)}</td>${gapCell(totGap)}<td>${totTgt ? pct(totAct / totTgt) : '—'}</td></tr>
+    </table></div>`;
+
+    return {
+      title: `Gap Week vs Week — All Store (${scopeLabel})`,
+      desc: 'Membandingkan 4 minggu terakhir secara rolling (masing-masing jendela 7 hari ke belakang berturut-turut sampai hari ini), bukan dipotong per tanggal 1/8/15/22 kalender bulan — jadi bisa melintasi batas bulan. "Minggu Ini" = 7 hari terakhir termasuk hari ini dan masih berjalan (badge BERJALAN), 3 minggu lainnya sudah selesai penuh. Target harian dihitung dari target bulanan tiap toko dibagi jumlah hari pada bulan yang bersangkutan. Grafik kiri: Target vs Actual per minggu, All Store. Grafik kanan: gap per toko per minggu (ditumpuk). Tabel memuat angka lengkap tiap minggu serta perubahan Week-over-Week (WoW) dibanding minggu sebelumnya.',
+      panel1Title: 'Target vs Actual per Minggu (4 Minggu Terakhir, All Store)',
+      panel2Title: 'Gap per Toko per Minggu (target − actual)',
+      kpis: [
+        { label: 'Target 4 Minggu', val: `Rp ${fmt(totTgt)}` },
+        { label: 'Actual 4 Minggu', val: `Rp ${fmt(totAct)}` },
+        { label: 'Gap 4 Minggu', val: `${totGap <= 0 ? '+' : '−'}Rp ${fmt(Math.abs(totGap))}`, cls: totGap <= 0 ? 'good' : 'bad' },
+        { label: 'Ach Minggu Ini', val: pct(curW.ach) },
+        { label: 'WoW Actual', val: curW.wowAct === null ? '—' : `${curW.wowAct >= 0 ? '+' : '−'}Rp ${fmt(Math.abs(curW.wowAct))}`, cls: curW.wowAct >= 0 ? 'good' : 'bad' },
+        { label: 'Minggu Terbaik', val: `${curW === bestW ? '⭐ ' : ''}${bestW.label} · ${pct(bestW.ach)}` }
+      ],
+      insights,
+      tableHtml: sumTable + matrix,
       conf1,
       conf2
     };
