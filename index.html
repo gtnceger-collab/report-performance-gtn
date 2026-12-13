@@ -6077,15 +6077,31 @@ function getChartBundle(kind) {
       return `<td><b>Rp ${fmt(cur)}</b><div class="muted" style="font-size:11px">${fmt(bm.byM[mp].qty)} unit</div><div class="${d >= 0 ? 'good' : 'bad'}" style="font-size:11px">${d >= 0 ? '▲' : '▼'} Rp ${fmt(Math.abs(d))}${dp !== null ? ` (${dp >= 0 ? '+' : '−'}${Math.abs(dp * 100).toFixed(1)}%)` : ''}</div>${estLine(cur, mp)}</td>`;
     };
     const momHead = monthsSortedB.map(mp => `<th>${esc(formatPeriodLabel(mp))}${monthMetaB[mp].live ? ' <span class="badge warn" style="font-size:9.5px">BERJALAN</span>' : ''}</th>`).join('');
-    const momTable = monthsSortedB.length > 1 ? `<div class="sub" style="margin-top:18px"><span><b>📆 Month vs Month per Brand</b> — tren omzet &amp; unit tiap brand/segmen antar bulan beserta perubahan (▲/▼ = naik/turun dari bulan sebelumnya); bulan yang masih berjalan disertai 🔮 estimasi akhir bulan (run-rate harian)</span></div><div class="scrollx"><table>
-      <tr><th>Brand / Segmen</th>${momHead}<th>Total</th></tr>
-      ${brandMonthly.map(bm => `<tr><td>${bm.icon} <b>${esc(bm.label)}</b></td>${monthsSortedB.map((mp, idx) => momCell(bm, mp, idx)).join('')}<td><b>Rp ${fmt(bm.total)}</b></td></tr>`).join('')}
+    // Gap estimasi bulan berjalan dibanding actual bulan sebelumnya (proyeksi akhir bulan - actual bulan lalu).
+    const liveMonthB = monthsSortedB.find(mp => monthMetaB[mp].live);
+    const liveMonthIdxB = liveMonthB ? monthsSortedB.indexOf(liveMonthB) : -1;
+    const prevMonthB = liveMonthIdxB > 0 ? monthsSortedB[liveMonthIdxB - 1] : null;
+    const estimatedGapCellB = (actual, previous) => {
+      if (!liveMonthB || !prevMonthB) return '<td class="muted">—</td>';
+      const meta = monthMetaB[liveMonthB];
+      const estimate = meta.elapsed > 0 ? actual / meta.elapsed * meta.days : actual;
+      const gap = estimate - previous;
+      const gapPct = previous > 0 ? gap / previous : null;
+      return `<td><b class="${gap >= 0 ? 'good' : 'bad'}">${gap >= 0 ? '+' : '−'}Rp ${fmt(Math.abs(gap))}</b><div class="${gap >= 0 ? 'good' : 'bad'}" style="font-size:11px">${gapPct !== null ? `${gapPct >= 0 ? '+' : '−'}${Math.abs(gapPct * 100).toFixed(1)}%` : '—'}</div></td>`;
+    };
+    const momTable = monthsSortedB.length > 1 ? `<div class="sub" style="margin-top:18px"><span><b>📆 Month vs Month per Brand</b> — tren omzet &amp; unit tiap brand/segmen antar bulan beserta perubahan (▲/▼ = naik/turun dari bulan sebelumnya); bulan yang masih berjalan disertai 🔮 estimasi akhir bulan (run-rate harian). Gap estimasi membandingkan proyeksi akhir bulan berjalan dengan actual bulan sebelumnya.</span></div><div class="scrollx"><table>
+      <tr><th>Brand / Segmen</th>${momHead}<th>Total</th><th>Gap Estimasi vs Bulan Lalu</th></tr>
+      ${brandMonthly.map(bm => {
+        const previous = prevMonthB ? bm.byM[prevMonthB].val : 0;
+        const currentActual = liveMonthB ? bm.byM[liveMonthB].val : 0;
+        return `<tr><td>${bm.icon} <b>${esc(bm.label)}</b></td>${monthsSortedB.map((mp, idx) => momCell(bm, mp, idx)).join('')}<td><b>Rp ${fmt(bm.total)}</b></td>${estimatedGapCellB(currentActual, previous)}</tr>`;
+      }).join('')}
       <tr style="font-weight:800;background:var(--surface-soft)"><td>Total Semua Brand</td>${monthsSortedB.map((mp, idx) => {
         const cur = monthTotalsB[idx];
         if (idx === 0) return `<td>Rp ${fmt(cur)}${estLine(cur, mp)}</td>`;
         const prev = monthTotalsB[idx - 1], d = cur - prev, dp = prev > 0 ? d / prev : null;
         return `<td><div>Rp ${fmt(cur)}</div><div class="${d >= 0 ? 'good' : 'bad'}" style="font-size:11px">${d >= 0 ? '▲' : '▼'} Rp ${fmt(Math.abs(d))}${dp !== null ? ` (${dp >= 0 ? '+' : '−'}${Math.abs(dp * 100).toFixed(1)}%)` : ''}</div>${estLine(cur, mp)}</td>`;
-      }).join('')}<td>Rp ${fmt(grandTotalB)}</td></tr>
+      }).join('')}<td>Rp ${fmt(grandTotalB)}</td>${estimatedGapCellB(liveMonthB ? monthTotalsB[liveMonthIdxB] : 0, prevMonthB ? monthTotalsB[liveMonthIdxB - 1] : 0)}</tr>
     </table></div>` : `<div class="sub" style="margin-top:18px"><span class="muted">📆 Month vs Month per Brand belum tersedia — data yang ada baru mencakup satu bulan.</span></div>`;
 
     if (monthsSortedB.length > 1) {
